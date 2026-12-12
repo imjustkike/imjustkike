@@ -432,10 +432,11 @@ test('GitHub profile serves standalone artwork in both themes from the productio
   assert.doesNotMatch(readme, /For a <strong>RideNow/)
   for (const [, picture] of pictures) {
     assert.match(picture, /media="\(prefers-color-scheme: dark\)"/)
+    assert.match(picture, /<img [^>]*width="\d+%" height="[1-9]\d*"/)
     assert.match(picture, /alt="[^"]+"/)
     const images = [
       ...picture.matchAll(
-        /(?:srcset|src)="https:\/\/imjustkike\.com\/readme\/([a-z]+)-(dark|light)\.svg"/g,
+        /(?:srcset|src)="https:\/\/imjustkike\.com\/readme\/([a-z]+)-(dark|light)\.svg(?:\?v=\d+)?"/g,
       ),
     ]
     assert.deepEqual(
@@ -446,6 +447,7 @@ test('GitHub profile serves standalone artwork in both themes from the productio
     for (const [, section, theme] of images) {
       const svg = readFileSync('dist/readme/' + section + '-' + theme + '.svg', 'utf8')
       assert.match(svg, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/)
+      assert.match(svg, /<g class="arrival">/)
       assert.match(svg, /prefers-reduced-motion:no-preference/)
       assert.doesNotMatch(
         svg,

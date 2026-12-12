@@ -52,8 +52,8 @@ export const GET: APIRoute<Props> = ({ props, params, url, site }) => {
     <meta name="robots" content="noindex"><title>Kike García · GitHub README</title>
     <style>
       html{color-scheme:light dark;background:#fff;color:#1f2328}
-      body{margin:24px auto;max-width:880px;padding:0 20px;font:16px/1.5 system-ui,sans-serif}
-      p{margin:0 0 16px}img{vertical-align:middle;max-width:100%}img[align="right"]{float:right}p{display:flow-root}a{color:#0969da;text-decoration:none}a:hover{text-decoration:underline}
+      body{margin:24px auto;max-width:831px;padding:0 20px;font:16px/1.5 system-ui,sans-serif}
+      p{margin:0 0 16px}img{max-width:100%}img[align="right"]{float:right}p{display:flow-root}a{color:#0969da;text-decoration:none}a:hover{text-decoration:underline}
       @media(prefers-color-scheme:dark){html{background:#0d1117;color:#f0f6fc}a{color:#58a6ff}}
       html.light{background:#fff;color:#1f2328}html.light a{color:#0969da}
       html.dark{background:#0d1117;color:#f0f6fc}html.dark a{color:#58a6ff}

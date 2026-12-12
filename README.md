@@ -1,32 +1,32 @@
 <p>
   <a href="https://imjustkike.com/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/hero-dark.svg">
-      <img src="https://imjustkike.com/readme/hero-light.svg" width="69%" align="right" alt="Kike García · Full-stack developer in Madrid · Visit my portfolio">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/hero-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/hero-light.svg?v=2" width="69%" height="208" align="right" alt="Kike García · Full-stack developer in Madrid · Visit my portfolio">
     </picture>
   </a>
   <a href="https://imjustkike.com/about/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/about-dark.svg">
-      <img src="https://imjustkike.com/readme/about-light.svg" width="27%" alt="About ↗">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/about-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/about-light.svg?v=2" width="27%" height="48" alt="About ↗">
     </picture>
   </a><br>
   <a href="https://imjustkike.com/work/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/work-dark.svg">
-      <img src="https://imjustkike.com/readme/work-light.svg" width="27%" alt="Work ↗">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/work-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/work-light.svg?v=2" width="27%" height="48" alt="Work ↗">
     </picture>
   </a><br>
   <a href="https://imjustkike.com/stack/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/stack-dark.svg">
-      <img src="https://imjustkike.com/readme/stack-light.svg" width="27%" alt="Stack ↗">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/stack-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/stack-light.svg?v=2" width="27%" height="48" alt="Stack ↗">
     </picture>
   </a><br>
   <a href="https://imjustkike.com/contact/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/contact-dark.svg">
-      <img src="https://imjustkike.com/readme/contact-light.svg" width="27%" alt="Contact ↗">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/contact-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/contact-light.svg?v=2" width="27%" height="48" alt="Contact ↗">
     </picture>
   </a>
 </p>
@@ -34,8 +34,8 @@
 <p>
   <a href="https://imjustkike.com/about/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/bio-dark.svg">
-      <img src="https://imjustkike.com/readme/bio-light.svg" width="100%" alt="I’m Kike García. I started in graphic design in Venezuela. Now I build web and mobile apps in Madrid.">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/bio-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/bio-light.svg?v=2" width="100%" height="176" alt="I’m Kike García. I started in graphic design in Venezuela. Now I build web and mobile apps in Madrid.">
     </picture>
   </a>
 </p>
@@ -43,8 +43,8 @@
 <p>
   <a href="https://imjustkike.com/#github">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/activity-dark.svg">
-      <img src="https://imjustkike.com/readme/activity-light.svg" width="100%" alt="My GitHub contribution history">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/activity-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/activity-light.svg?v=2" width="100%" height="320" alt="My GitHub contribution history">
     </picture>
   </a>
 </p>
@@ -52,20 +52,20 @@
 <p align="center">
   <a href="https://imjustkike.com/work/ridenow/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/ridenow-dark.svg">
-      <img src="https://imjustkike.com/readme/ridenow-light.svg" width="32%" alt="RideNow ↗">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/ridenow-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/ridenow-light.svg?v=2" width="32%" height="96" alt="RideNow ↗">
     </picture>
   </a>
   <a href="https://imjustkike.com/work/pm/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/pm-dark.svg">
-      <img src="https://imjustkike.com/readme/pm-light.svg" width="32%" alt="PM Arquitectural ↗">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/pm-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/pm-light.svg?v=2" width="32%" height="96" alt="PM Arquitectural ↗">
     </picture>
   </a>
   <a href="https://imjustkike.com/work/quikfixs/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/quikfixs-dark.svg">
-      <img src="https://imjustkike.com/readme/quikfixs-light.svg" width="32%" alt="QuikFixs ↗">
+      <source media="(prefers-color-scheme: dark)" srcset="https://imjustkike.com/readme/quikfixs-dark.svg?v=2">
+      <img src="https://imjustkike.com/readme/quikfixs-light.svg?v=2" width="32%" height="96" alt="QuikFixs ↗">
     </picture>
   </a>
 </p>
