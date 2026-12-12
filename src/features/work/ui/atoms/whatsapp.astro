@@ -1,0 +1,259 @@
+---
+import type { Messages } from '@shared/i18n/messages'
+
+interface Props {
+  title: string
+  description: string
+  chat: Messages['work']['ride_case']['chat']
+}
+const { title, description, chat } = Astro.props
+---
+
+<svg
+  id="ride_whatsapp"
+  viewBox="0 0 640 420"
+  role="img"
+  aria-labelledby="chat_title"
+  aria-describedby="chat_desc"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  font-size="24"
+  font-weight="500"
+  fill="#f3fff8"
+>
+  <title id="chat_title">{title}</title><desc id="chat_desc">{description}</desc>
+  <defs>
+    <pattern id="chat_dots" width="22" height="22" patternUnits="userSpaceOnUse"
+      ><circle cx="2" cy="2" r="1.25" fill="var(--grid)"></circle></pattern
+    >
+    <pattern
+      id="chat_blocks"
+      width="96"
+      height="68"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(-27)"
+    >
+      <path d="M2 2H94V66H2Z" fill="#304e45" stroke="#647e6e" stroke-width="2"></path>
+      <path d="M12 12H54V28H12ZM12 34H54V56H12ZM61 12H84V56H61Z" fill="#243f38"></path>
+    </pattern>
+    <clipPath id="chat_map"><rect x="259" y="215" width="304" height="82" rx="11"></rect></clipPath>
+    <g id="chat_read" stroke="#82e6fc" fill="none" stroke-width="3">
+      <path d="M0 0 6 6 19 -8 M12 2 16 6 29 -8"></path>
+    </g>
+  </defs>
+  <rect width="640" height="420" fill="url(#chat_dots)" opacity=".53"></rect>
+  <rect
+    x="36"
+    y="4"
+    width="568"
+    height="406"
+    rx="27"
+    stroke="var(--grid)"
+    fill="#0c1e1b"
+    fill-opacity=".92"></rect>
+  <path d="M36 72V31Q36 4 63 4H577Q604 4 604 31V72Z" fill="#1e3832"></path>
+  <circle cx="85" cy="38" r="23" fill="var(--light)"></circle>
+  <path
+    d="M72 40 77 30H93L98 40V47H72ZM73 39H97M81 30V26H89V30M76 45V49M94 45V49"
+    stroke="#143725"
+    stroke-width="3"
+    fill="none"></path>
+  <text x="123" y="46" font-weight="700">RideNow</text>
+  <text x="566" y="45" text-anchor="end" fill="var(--mist)" font-size="20">WhatsApp Business</text>
+  <g class="request">
+    <path
+      d="M245 87H581L571 99V123Q571 135 559 135H245Q233 135 233 123V99Q233 87 245 87"
+      fill="#17604a"></path>
+    <text x="249" y="119">{chat.request}</text>
+    <use href="#chat_read" x="526" y="114"></use>
+  </g>
+  <g class="question">
+    <path d="M59 147H415Q427 147 427 159V183Q427 195 415 195H81Q69 195 69 183V159Z" fill="#27423b"
+    ></path>
+    <text x="86" y="179">{chat.question}</text>
+  </g>
+  <g class="location">
+    <path
+      d="M266 207H581L571 219V325Q571 337 559 337H266Q251 337 251 322V222Q251 207 266 207"
+      fill="#17604a"></path>
+    <g clip-path="url(#chat_map)">
+      <rect x="259" y="215" width="304" height="82" fill="url(#chat_blocks)"></rect>
+      <path
+        d="M261 307 364 255 406 271 551 198M426 198 488 310"
+        stroke="#829788"
+        stroke-width="9"
+        fill="none"></path>
+      <path d="M261 307 364 255 406 271 551 198" stroke="#314d45" stroke-width="4" fill="none"
+      ></path>
+      <g transform="translate(406 271)">
+        <circle class="wave" r="35" fill="var(--light)" opacity=".23"></circle>
+        <g class="pin">
+          <path
+            d="M0 2Q-19 -18 -19 -28A19 19 0 1 1 19 -28Q19 -18 0 2Z"
+            fill="var(--light)"
+            stroke="#123928"
+            stroke-width="2"></path>
+          <circle cy="-28" r="7" fill="#123928"></circle>
+        </g>
+      </g>
+    </g>
+    <text x="268" y="325" font-size="22">{chat.location}</text>
+    <use href="#chat_read" x="526" y="319"></use>
+  </g>
+  <g class="typing" opacity="0">
+    <rect x="69" y="349" width="98" height="48" rx="16" fill="#27423b"></rect>
+    {[96, 118, 140].map((x) => <circle cx={x} cy="373" r="6" fill="var(--mist)" />)}
+  </g>
+  <g class="answer">
+    <path d="M59 349H342Q354 349 354 361V385Q354 397 342 397H81Q69 397 69 385V361Z" fill="#27423b"
+    ></path>
+    <text x="86" y="381">{chat.answer}</text>
+    <path d="M310 372l6 6 13 -14" stroke="var(--light)" stroke-width="4" fill="none"></path>
+  </g>
+</svg>
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .request,
+    .question,
+    .location,
+    .pin,
+    .wave,
+    .typing,
+    .typing circle,
+    .answer {
+      animation: send var(--speed) ease-in-out infinite var(--play);
+      transform-origin: 0 0;
+    }
+    .question {
+      animation-name: reply;
+    }
+    .location {
+      animation-name: share;
+    }
+    .pin {
+      animation-name: drop;
+    }
+    .wave {
+      animation-name: signal;
+    }
+    .typing {
+      animation-name: typing;
+    }
+    .typing circle {
+      animation-name: dot;
+      animation-duration: 1s;
+    }
+    .typing circle:nth-of-type(2) {
+      animation-delay: 0.13s;
+    }
+    .typing circle:last-child {
+      animation-delay: 0.26s;
+    }
+    .answer {
+      animation-name: answer;
+    }
+  }
+  @keyframes send {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    5%,
+    95% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes reply {
+    0%,
+    15%,
+    100% {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    21%,
+    95% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes share {
+    0%,
+    32%,
+    100% {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    39%,
+    95% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes drop {
+    0%,
+    39% {
+      opacity: 0;
+      transform: translateY(-28px);
+    }
+    45%,
+    51%,
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    48% {
+      transform: translateY(-5px);
+    }
+  }
+  @keyframes signal {
+    0%,
+    45%,
+    65% {
+      opacity: 0.6;
+      transform: scale(0.15);
+    }
+    64%,
+    85%,
+    100% {
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+  @keyframes typing {
+    0%,
+    56%,
+    79%,
+    100% {
+      opacity: 0;
+    }
+    60%,
+    76% {
+      opacity: 1;
+    }
+  }
+  @keyframes dot {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+    }
+    30% {
+      transform: translateY(-7px);
+    }
+  }
+  @keyframes answer {
+    0%,
+    79%,
+    100% {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    83%,
+    95% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+</style>

@@ -1,29 +1,128 @@
 ---
 import type { ProjectId } from '../../data/projects'
+
 interface Props {
   id: ProjectId
   is_featured?: boolean
 }
 const { id, is_featured = false } = Astro.props
-const base = '/images/work/' + id
+const brands = {
+  ridenow: { background: '#ffcf25', signature: 'dark', width: '59%' },
+  pm: { background: '#14213d', signature: 'light', width: '64%' },
+  quikfixs: { background: '#ffd02a', signature: 'dark', width: '53%' },
+} as const satisfies Record<
+  ProjectId,
+  { background: string; signature: 'light' | 'dark'; width: string }
+>
+const { background, signature, width } = brands[id]
+const loading = is_featured ? 'eager' : 'lazy'
 ---
 
-<img
-  src={base + '_1440.webp'}
-  srcset={base + '_640.webp 640w, ' + base + '_1440.webp 1440w'}
-  sizes="(max-width: 720px) 90vw, 46vw"
-  width="1440"
-  height="960"
-  loading={is_featured ? 'eager' : 'lazy'}
-  alt=""
-/>
+<div
+  data-project-cover={id}
+  aria-hidden="true"
+  style={{ background, color: signature === 'dark' ? '#0d0d0e' : '#f5f5f5' }}
+>
+  <img class="pattern" src={'/brand/' + id + '_pattern.svg'} loading={loading} alt="" />
+  <img class="brand" src={'/brand/' + id + '.svg'} style={{ width }} loading={loading} alt="" />
+  <span
+    >dev by <img
+      src={'/brand/logo_' + signature + '.svg'}
+      width="125"
+      height="32"
+      loading={loading}
+      alt=""
+    /></span
+  >
+</div>
 <style>
-  img {
-    display: block;
+  div {
+    position: relative;
+    overflow: clip;
+    display: grid;
+    place-items: center;
     width: 100%;
-    height: auto;
     aspect-ratio: 3/2;
-    object-fit: cover;
     border-radius: 1rem;
+    container-type: inline-size;
+  }
+  .pattern {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .brand {
+    position: relative;
+    display: block;
+    height: auto;
+  }
+  span {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 4.5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.55cqw;
+    font: 500 clamp(0.625rem, 2.4cqw, 1rem)/1 var(--mono);
+    letter-spacing: -0.04em;
+  }
+  span img {
+    width: clamp(2.5rem, 11cqw, 5rem);
+    height: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-entered] .pattern {
+      animation: settle 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-entered] .brand {
+      animation: lift 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-entered] span {
+      animation: lift 0.54s 0.14s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .pattern {
+        transition: scale 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      div:hover .pattern {
+        scale: 1.055;
+      }
+    }
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.13);
+      opacity: 0;
+    }
+  }
+  @keyframes lift {
+    from {
+      transform: translateY(2cqw) scale(0.96);
+      opacity: 0.25;
+    }
   }
 </style>
+<script>
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        target.setAttribute('data-entered', '')
+        observer.unobserve(target)
+      }
+    })
+    for (const cover of document.querySelectorAll('[data-project-cover]')) {
+      const panel = cover.closest('details')
+      if (!panel || panel.open) observer.observe(cover)
+      panel?.addEventListener('toggle', () => {
+        if (panel.open) observer.observe(cover)
+        else {
+          observer.unobserve(cover)
+          cover.removeAttribute('data-entered')
+        }
+      })
+    }
+  }
+</script>

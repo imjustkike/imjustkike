@@ -1,0 +1,238 @@
+---
+import type { Messages, SceneText } from '@shared/i18n/messages'
+
+interface Props {
+  scene: string
+  number: number
+  labels: Messages['work']['controls']
+  content: SceneText
+}
+const {
+  scene,
+  number,
+  labels,
+  content: { title, states },
+} = Astro.props
+---
+
+<figure data-project-scene={scene}>
+  <figcaption class="micro">
+    <strong>0{number} / {title}</strong>
+    <span>{labels.simulation}</span>
+  </figcaption>
+  <slot />
+  <div class="controls">
+    <div class="states" aria-hidden="true">
+      {states.map((state) => <span>{state}</span>)}
+    </div>
+    <button
+      hidden
+      type="button"
+      aria-controls={scene}
+      data-pause={labels.pause}
+      data-resume={labels.resume}>{labels.pause}</button
+    >
+  </div>
+</figure>
+<script>
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+  for (const panel of document.querySelectorAll<HTMLElement>('[data-project-scene]')) {
+    const button = panel.querySelector('button')
+    if (!button) continue
+    let visible = false
+    let paused = false
+    function update() {
+      if (!button) return
+      button.hidden = !motion.matches
+      button.textContent = (paused ? button.dataset.resume : button.dataset.pause) ?? ''
+      panel.toggleAttribute('data-playing', visible && motion.matches && !paused)
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false
+      update()
+    })
+    observer.observe(panel)
+    motion.addEventListener('change', update)
+    button.addEventListener('click', () => {
+      paused = !paused
+      update()
+    })
+  }
+</script>
+<style>
+  figure {
+    --speed: 10s;
+    --play: paused;
+    --light: var(--mint);
+    --surface: #091614;
+    --mist: #a5c5b9;
+    --grid: #365950;
+    margin: 0;
+    border-radius: 1.2rem;
+    color: #ecfff6;
+    background: radial-gradient(ellipse at 50% 47%, #19352d, var(--surface) 72%);
+    box-shadow: inset 0 0 0 1px var(--grid);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  figure[data-project-scene^='pm_'] {
+    --light: #acf7e3;
+    --grid: #365860;
+    --surface: #091922;
+    --mist: #aecbd2;
+    background: radial-gradient(ellipse at 50% 47%, #193b44, var(--surface) 72%);
+  }
+  figure[data-project-scene^='fix_'] {
+    --light: #ffd182;
+    --grid: #614b3b;
+    --surface: #1d1919;
+    --mist: #e2cdbd;
+    background: radial-gradient(ellipse at 50% 47%, #432f23, var(--surface) 72%);
+  }
+  figure[data-playing] {
+    --play: running;
+  }
+  figure :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption,
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4.5%;
+    min-height: clamp(3.3rem, 10cqw, 4rem);
+  }
+  figcaption {
+    color: var(--mist);
+    font-size: clamp(0.65rem, 2.3cqw, 0.83rem);
+  }
+  strong {
+    color: var(--light);
+  }
+  .controls {
+    border-top: 1px solid var(--grid);
+  }
+  button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+    color: var(--mist);
+    padding: 0 0.25rem;
+    min-height: 44px;
+    font: 600 clamp(0.75rem, 2.5cqw, 0.9rem) var(--mono);
+  }
+  button:hover {
+    color: var(--light);
+  }
+  .states {
+    display: grid;
+    font-size: clamp(0.83rem, 3cqw, 1.08rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .states span {
+    grid-area: 1/1;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    figure:not([data-project-scene='ride_dispatch'], [data-project-scene='ride_trip'])
+      .states
+      span:last-child {
+      opacity: 1;
+    }
+    :is([data-project-scene='ride_dispatch'], [data-project-scene='ride_trip'])
+      .states
+      span:nth-child(2) {
+      opacity: 1;
+    }
+  }
+  .states span::before {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    background: var(--light);
+    border-radius: 50%;
+    margin-right: 0.6em;
+    vertical-align: 0.1em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .states span {
+      animation: first var(--speed) infinite var(--play);
+    }
+    .states span:nth-child(2) {
+      animation-name: middle;
+    }
+    .states span:last-child {
+      animation-name: last;
+    }
+    [data-project-scene='ride_dispatch'] .states span:last-child {
+      animation-name: accepted;
+    }
+    [data-project-scene='ride_dispatch'] .states span:nth-child(2) {
+      animation-name: sent;
+    }
+  }
+  @keyframes first {
+    0%,
+    19%,
+    100% {
+      opacity: 1;
+    }
+    20.5%,
+    98.5% {
+      opacity: 0;
+    }
+  }
+  @keyframes middle {
+    0%,
+    20.5%,
+    80.5%,
+    100% {
+      opacity: 0;
+    }
+    22%,
+    79% {
+      opacity: 1;
+    }
+  }
+  @keyframes last {
+    0%,
+    80.5%,
+    98.5%,
+    100% {
+      opacity: 0;
+    }
+    82%,
+    97% {
+      opacity: 1;
+    }
+  }
+  @keyframes sent {
+    0%,
+    20.5%,
+    51.5%,
+    100% {
+      opacity: 0;
+    }
+    22%,
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes accepted {
+    0%,
+    51.5%,
+    98.5%,
+    100% {
+      opacity: 0;
+    }
+    53%,
+    97% {
+      opacity: 1;
+    }
+  }
+</style>

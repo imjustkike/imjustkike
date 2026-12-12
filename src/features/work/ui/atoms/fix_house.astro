@@ -1,0 +1,162 @@
+---
+interface Props {
+  title: string
+  description: string
+  paint: string
+}
+const { title, description, paint } = Astro.props
+---
+
+<svg
+  id="fix_request"
+  viewBox="0 0 640 420"
+  role="img"
+  aria-labelledby="fix_house_title"
+  aria-describedby="fix_house_desc"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+>
+  <title id="fix_house_title">{title}</title><desc id="fix_house_desc">{description}</desc>
+  <defs>
+    <pattern id="fix_grid" width="72" height="36" patternUnits="userSpaceOnUse"
+      ><path d="M0 0L72 36M0 36L72 0" fill="none" stroke="var(--grid)"></path></pattern
+    >
+    <linearGradient id="fix_grass" x2="1" y2="1"
+      ><stop stop-color="#b1c280"></stop><stop offset="1" stop-color="#647750"
+      ></stop></linearGradient
+    >
+    <linearGradient id="fix_roof" x2=".2" y2="1"
+      ><stop stop-color="#ba6743"></stop><stop offset="1" stop-color="#743725"
+      ></stop></linearGradient
+    >
+    <linearGradient id="fix_wall" x2=".4" y2="1"
+      ><stop stop-color="#ffc372"></stop><stop offset="1" stop-color="#e38842"
+      ></stop></linearGradient
+    >
+    <linearGradient id="fix_leaf"
+      ><stop stop-color="#ccdc88"></stop><stop offset="1" stop-color="#567248"
+      ></stop></linearGradient
+    >
+    <g id="fix_tree">
+      <ellipse rx="31" ry="13" fill="#293829" opacity=".42"></ellipse>
+      <path d="M0 0V-45" stroke="#674330" stroke-width="8"></path>
+      <path
+        d="M-26 -45C-26 -76 -11 -116 0 -116S26 -76 26 -45C26 -7 -26 -7 -26 -45"
+        fill="url(#fix_leaf)"></path>
+      <path d="M-12 -52Q-11 -78 -3 -94" stroke="#d7dd92" stroke-width="4" fill="none"></path>
+    </g>
+    <g id="fix_window" stroke="#fff1d2" stroke-width="5">
+      <rect width="47" height="56" fill="#375560"></rect>
+      <path d="M23 0V56M0 27H47M-5 58H52"></path>
+      <path d="M6 17 15 7M31 19 39 10" stroke="#88acb2" stroke-width="3"></path>
+    </g>
+    <clipPath id="fix_paint_area"><rect width="210" height="118"></rect></clipPath>
+  </defs>
+  <rect width="640" height="420" fill="url(#fix_grid)" opacity=".5"></rect>
+  <path d="M40 251 316 113 600 255V270L324 408 40 266Z" fill="#614832" stroke="#987254"></path>
+  <path d="M40 251 316 113 600 255 324 393Z" fill="url(#fix_grass)" stroke="#d9cf97"></path>
+  <path d="M110 245 335 133 533 232 308 345Z" fill="#425337" opacity=".7"></path>
+  <path d="M406 309 458 283 489 310.5 437 336.5Z" fill="#ebcfab"></path>
+  <path d="M416 318 468 292M426 327 478 301" stroke="#ac906c" stroke-width="3"></path>
+  <use href="#fix_tree" x="125" y="235"></use>
+  <use href="#fix_tree" transform="translate(82 252) scale(.67)"></use>
+  <g transform="matrix(1 .5 0 1 152 108)">
+    <rect width="210" height="118" fill="#edddc5"></rect>
+    <g clip-path="url(#fix_paint_area)"
+      ><rect class="paint" width="210" height="118" fill="url(#fix_wall)"></rect></g
+    >
+    <path d="M0 0H210V10H0ZM0 110H210V118H0Z" fill="#69402e" opacity=".45"></path>
+    <use href="#fix_window" x="24" y="29"></use><use href="#fix_window" x="127" y="29"></use>
+    <g class="roller">
+      <path d="M0 -7H-17V34H-45" stroke="#533626" stroke-width="10" fill="none"></path>
+      <path d="M0 -7H-17V34H-45" stroke="#f1ead4" stroke-width="5" fill="none"></path>
+      <path d="M-45 19V53" stroke="#493326" stroke-width="13"></path>
+      <rect
+        x="-11"
+        y="-3"
+        width="22"
+        height="121"
+        rx="8"
+        fill="#ffcd75"
+        stroke="#a35527"
+        stroke-width="3"></rect>
+      <path d="M-6 7V105" stroke="#ffe0a2" stroke-width="3"></path>
+    </g>
+  </g>
+  <g transform="matrix(1 -.5 0 1 362 213)">
+    <path d="M0 118V0L69 -62 138 0V118Z" fill="#ffe5b6"></path>
+    <rect x="44" y="32" width="52" height="86" fill="#524138" stroke="#faf0d2" stroke-width="5"
+    ></rect>
+    <rect x="54" y="43" width="32" height="31" fill="#8cafaa"></rect>
+    <circle cx="85" cy="90" r="3" fill="var(--light)"></circle>
+    <circle cx="69" cy="-14" r="17" fill="#48626b" stroke="#fff8e4" stroke-width="5"></circle>
+  </g>
+  <path d="M135 111 210 3 438 117 364 226Z" fill="url(#fix_roof)" stroke="#e39561" stroke-width="3"
+  ></path>
+  {
+    Array.from({ length: 10 }, (_, i) => (
+      <path
+        transform={'translate(' + i * 22 + ' ' + i * 11 + ')'}
+        d="M147 114 219 10"
+        stroke="#f29e65"
+        stroke-width="2"
+        opacity=".58"
+      />
+    ))
+  }
+  <path d="M135 111 364 226 438 117 517 158" stroke="#ffdfad" stroke-width="9" fill="none"></path>
+  <path d="M438 117 517 158" stroke="#ad5832" stroke-width="10"></path>
+  <use href="#fix_tree" transform="translate(533 261) scale(.87)"></use>
+  <use href="#fix_tree" transform="translate(297 346) scale(.54)"></use>
+  <g transform="translate(466 18)">
+    <rect width="152" height="48" rx="24" fill="var(--light)"></rect>
+    <text x="76" y="32" text-anchor="middle" fill="#342217" font-weight="700" font-size="23"
+      >{paint}</text
+    >
+  </g>
+</svg>
+<style>
+  .roller {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .roller,
+    .paint {
+      animation: fix_roll var(--speed) ease-in-out infinite var(--play);
+    }
+    .paint {
+      animation-name: fix_paint;
+    }
+  }
+  @keyframes fix_roll {
+    0%,
+    16% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    22% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    78% {
+      opacity: 1;
+      transform: translateX(210px);
+    }
+    82%,
+    100% {
+      opacity: 0;
+      transform: translateX(210px);
+    }
+  }
+  @keyframes fix_paint {
+    0%,
+    22%,
+    100% {
+      transform: translateX(-210px);
+    }
+    78%,
+    96% {
+      transform: translateX(0);
+    }
+  }
+</style>

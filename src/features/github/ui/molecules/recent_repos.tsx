@@ -13,7 +13,11 @@ export function RecentRepos({
     <ul className="recent">
       {recent.map(({ name, pushed_at, language }) => (
         <li key={name}>
-          <a href={profile_url + '/' + encodeURIComponent(name)}>
+          <a
+            href={profile_url + '/' + encodeURIComponent(name)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {name}
             <Icon name="north_east" size={17} />
           </a>

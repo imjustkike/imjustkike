@@ -1,0 +1,296 @@
+---
+interface Props {
+  title: string
+  description: string
+}
+const { title, description } = Astro.props
+const drivers = [
+  { x: -117, y: -61, angle: 118, code: 'A' },
+  { x: 104, y: -95, angle: 226, code: 'B' },
+  { x: 68, y: 118, angle: -35, code: 'C' },
+]
+const route = 'M104 -95 L66 -57 Q60 -51 52 -59 L47 -64 Q41 -70 35 -64 L-8 -21 Q-14 -15 -8 -9 L0 0'
+---
+
+<svg
+  id="ride_dispatch"
+  viewBox="0 0 640 420"
+  role="img"
+  aria-labelledby="radar_title"
+  aria-describedby="radar_desc"
+  fill="none"
+  stroke-linejoin="round"
+>
+  <title id="radar_title">{title}</title><desc id="radar_desc">{description}</desc>
+  <defs>
+    <pattern
+      id="ride_streets"
+      width="116"
+      height="84"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(-45)"
+    >
+      <path
+        d="M2 2H69V39H2ZM74 2H114V39H74ZM2 44H35V82H2ZM40 44H114V82H40Z"
+        fill="#204039"
+        fill-opacity=".72"
+        stroke="#32534a"></path>
+      <path d="M9 10H61M9 16H26M50 74H105M105 69V52" stroke="#49665a" opacity=".5" stroke-width="2"
+      ></path>
+    </pattern>
+    <radialGradient id="ride_fade"
+      ><stop offset=".35" stop-color="white"></stop><stop
+        offset="1"
+        stop-color="white"
+        stop-opacity="0"></stop></radialGradient
+    >
+    <mask id="ride_edges"><ellipse rx="330" ry="230" fill="url(#ride_fade)"></ellipse></mask>
+    <linearGradient id="ride_sweep" x1="0" x2="0" y1="0" y2="1"
+      ><stop stop-color="var(--light)" stop-opacity="0"></stop><stop
+        offset="1"
+        stop-color="var(--light)"
+        stop-opacity=".42"></stop></linearGradient
+    >
+    <g id="ride_tick"><path d="M0 -187v6" stroke="var(--mist)"></path></g>
+    <g id="ride_pointer">
+      <circle r="20" fill="var(--surface)" stroke="currentColor" stroke-width="2"></circle>
+      <path d="M0 -11 9 10 0 6 -9 10Z" fill="currentColor"></path>
+    </g>
+  </defs>
+  <g transform="translate(320 210)">
+    <g mask="url(#ride_edges)">
+      <rect x="-330" y="-230" width="660" height="460" fill="url(#ride_streets)"></rect>
+      <path
+        d="M-300 170 -104 -26 Q-82 -48 -59 -25 L15 49 Q36 70 59 47 L316 -210"
+        stroke="#081815"
+        stroke-width="15"></path>
+      <path
+        d="M-300 170 -104 -26 Q-82 -48 -59 -25 L15 49 Q36 70 59 47 L316 -210"
+        stroke="var(--grid)"
+        stroke-width="2"></path>
+    </g>
+    <g stroke="var(--mist)" opacity=".42">
+      <path d="M-207 0H207M0 -204V204" stroke-dasharray="3 7"></path>
+      <circle r="175"></circle><circle r="116" stroke-dasharray="4 4"></circle><circle r="58"
+      ></circle>
+    </g>
+    <g opacity=".68"
+      >{
+        Array.from({ length: 72 }, (_, i) => (
+          <use href="#ride_tick" transform={'rotate(' + i * 5 + ')'} />
+        ))
+      }</g
+    >
+    <path
+      d="M-60 -183 A193 193 0 0 1 60 -183 M-60 183 A193 193 0 0 0 60 183"
+      stroke="var(--light)"
+      stroke-width="3"></path>
+    <g class="scan">
+      <path d="M0 0V-174A174 174 0 0 1 174 0Z" fill="url(#ride_sweep)"></path>
+      <path d="M0 0H174" stroke="var(--light)" stroke-width="2"></path>
+    </g>
+    <circle class="wave" r="155" stroke="var(--light)" stroke-width="2" opacity="0"></circle>
+    {
+      drivers.map(({ x, y, code }) => (
+        <g>
+          <path
+            class="offer"
+            d={'M0 0L' + x + ' ' + y}
+            stroke="var(--light)"
+            stroke-width="2.5"
+            stroke-dasharray="4 6"
+          />
+          <path
+            d={
+              'M' +
+              x +
+              ' ' +
+              y +
+              'h' +
+              (x < 0 ? -50 : 50) +
+              'l' +
+              (x < 0 ? -40 : 40) +
+              ' -40H' +
+              (x < 0 ? -260 : 260)
+            }
+            stroke="var(--mist)"
+            opacity=".75"
+          />
+          <text
+            x={x < 0 ? -276 : 276}
+            y={y - 32}
+            text-anchor="middle"
+            fill="var(--mist)"
+            font-family="var(--mono)"
+            font-size="24"
+          >
+            {code}
+          </text>
+        </g>
+      ))
+    }
+    <g class="route" stroke="var(--light)" stroke-linecap="round">
+      <path d={route} pathLength="1" stroke-width="13" opacity=".17"></path>
+      <path d={route} pathLength="1" stroke-width="4"></path>
+    </g>
+    {
+      drivers.map(({ x, y, angle, code }) => (
+        <g transform={'translate(' + x + ' ' + y + ')'}>
+          <g class:list={{ other: code !== 'B' }} color="#effff4">
+            <use href="#ride_pointer" transform={'rotate(' + angle + ')'} />
+          </g>
+          {code === 'B' && (
+            <g class="confirm">
+              <circle r="26" fill="var(--light)" />
+              <path
+                d="M-11 0 -3 8 12 -9"
+                stroke="var(--surface)"
+                stroke-width="5"
+                stroke-linecap="round"
+              />
+            </g>
+          )}
+        </g>
+      ))
+    }
+    <circle r="22" fill="var(--surface)" stroke="var(--light)" stroke-width="2"></circle>
+    <circle r="11" fill="var(--light)"></circle>
+    <path
+      d="M-287 -150v-27h27M260 -177h27v27M-287 150v27h27M260 177h27v-27"
+      stroke="var(--grid)"
+      stroke-width="2"></path>
+  </g>
+</svg>
+<style>
+  .route,
+  .confirm {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scan,
+    .wave,
+    .offer,
+    .route,
+    .confirm,
+    .other {
+      animation: scan var(--speed) linear infinite var(--play);
+      transform-origin: 0 0;
+    }
+    .wave {
+      animation-name: wave;
+    }
+    .offer {
+      animation-name: offer;
+    }
+    .route {
+      animation-name: route;
+      stroke-dasharray: 1;
+    }
+    .confirm {
+      animation-name: confirm;
+      animation-timing-function: ease-out;
+    }
+    .other {
+      animation-name: other;
+    }
+  }
+  @keyframes scan {
+    0% {
+      transform: rotate(-120deg);
+      opacity: 1;
+    }
+    47% {
+      opacity: 1;
+    }
+    53%,
+    94% {
+      opacity: 0;
+    }
+    100% {
+      transform: rotate(600deg);
+      opacity: 1;
+    }
+  }
+  @keyframes wave {
+    0%,
+    24% {
+      transform: scale(0.12);
+      opacity: 0;
+    }
+    3%,
+    27% {
+      opacity: 0.9;
+    }
+    21%,
+    45%,
+    100% {
+      transform: scale(1.1);
+      opacity: 0;
+    }
+  }
+  @keyframes offer {
+    0%,
+    18% {
+      opacity: 0;
+      stroke-dashoffset: 0;
+    }
+    23%,
+    46% {
+      opacity: 1;
+    }
+    51%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -150;
+    }
+  }
+  @keyframes route {
+    0%,
+    50% {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    51% {
+      opacity: 1;
+    }
+    76%,
+    93% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    99%,
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes confirm {
+    0%,
+    49%,
+    99%,
+    100% {
+      transform: scale(0.55);
+      opacity: 0;
+    }
+    53% {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+    56%,
+    94% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes other {
+    0%,
+    48%,
+    100% {
+      opacity: 1;
+    }
+    53%,
+    93% {
+      opacity: 0.36;
+    }
+  }
+</style>

@@ -133,7 +133,7 @@ function draw_service(article: HTMLElement) {
   )
 }
 
-function reveal(target: HTMLElement, signal: AbortSignal) {
+function reveal(target: HTMLElement) {
   switch (target.dataset.motion) {
     case 'service':
       draw_service(target)
@@ -170,35 +170,7 @@ function reveal(target: HTMLElement, signal: AbortSignal) {
         ease: 'power3.out',
         clearProps: 'transform',
       })
-      if (target instanceof HTMLDetailsElement) setup_cover(target, signal)
   }
-}
-
-function setup_cover(project: HTMLDetailsElement, signal: AbortSignal) {
-  const image = project.querySelector('img')
-  if (!image) return
-  const cover = gsap.fromTo(
-    image,
-    { scale: 0.94, rotation: -2, opacity: 0.45 },
-    {
-      scale: 1,
-      rotation: 0,
-      opacity: 1,
-      duration: 0.62,
-      ease: 'power3.out',
-      paused: true,
-      immediateRender: false,
-      clearProps: 'transform,opacity',
-    },
-  )
-  if (project.open) cover.play()
-  project.addEventListener(
-    'toggle',
-    () => {
-      if (project.open) cover.restart()
-    },
-    { signal },
-  )
 }
 
 export function start_motion() {
@@ -214,7 +186,7 @@ export function start_motion() {
         const target = entry.target
         if (!entry.isIntersecting || !(target instanceof HTMLElement) || signal.aborted) continue
         observer.unobserve(target)
-        context.add(() => reveal(target, signal))
+        context.add(() => reveal(target))
       }
     },
     { threshold: 0.12 },

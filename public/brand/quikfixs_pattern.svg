@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs>
+    <pattern id="tools" width="144" height="144" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+      <g stroke="#784400" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity=".21">
+        <g transform="translate(36 36) rotate(45)">
+          <rect x="-14" y="-16" width="24" height="10" rx="2"/>
+          <path d="M10-11h5v9H0v7m-3 0h6v12h-6z"/>
+        </g>
+        <path d="m111 18-16 21h11l-2 14 16-21h-11z"/>
+        <path d="M24 119q-6-21 25-26-1 27-22 26m-7 6 19-20"/>
+        <g transform="translate(108 108) rotate(45)">
+          <path d="M-4-18v9h8v-9a10 10 0 0 1 0 18v15a4 4 0 0 1-8 0V0a10 10 0 0 1 0-18Z"/>
+        </g>
+        <path d="M66 72h12m-6-6v12M0 72h4m136 0h4M72 0v4m0 136v4"/>
+      </g>
+    </pattern>
+    <radialGradient id="clear" r=".66">
+      <stop offset=".32" stop-color="#ffd02a"/>
+      <stop offset="1" stop-color="#ffd02a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="signature" cx=".5" cy=".935" r=".24" gradientTransform="translate(0 .51425) scale(1 .45)">
+      <stop offset=".48" stop-color="#ffd02a"/>
+      <stop offset="1" stop-color="#ffd02a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#tools)"/>
+  <rect width="600" height="400" fill="url(#clear)"/>
+  <rect width="600" height="400" fill="url(#signature)"/>
+</svg>

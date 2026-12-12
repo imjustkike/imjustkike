@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs>
+    <pattern id="blocks" width="172" height="128" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <g stroke="#784600" stroke-width="1.5" opacity=".14">
+        <rect x="5" y="5" width="64" height="48" rx="6"/>
+        <rect x="79" y="5" width="88" height="48" rx="6"/>
+        <rect x="5" y="63" width="99" height="60" rx="6"/>
+        <rect x="114" y="63" width="53" height="60" rx="6"/>
+        <path d="M37 5v48m77 39h53M5 95h42V63"/>
+      </g>
+    </pattern>
+    <radialGradient id="clear" r=".64">
+      <stop offset=".32" stop-color="#ffcf25"/>
+      <stop offset="1" stop-color="#ffcf25" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="signature" cx=".5" cy=".935" r=".24" gradientTransform="translate(0 .51425) scale(1 .45)">
+      <stop offset=".48" stop-color="#ffcf25"/>
+      <stop offset="1" stop-color="#ffcf25" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#blocks)"/>
+  <rect width="600" height="400" fill="url(#clear)"/>
+  <g stroke="#744400" stroke-linecap="round" opacity=".32">
+    <path d="M-10 145 39 123Q48 119 44 110L27 72Q23 63 32 59L103 27Q112 23 116 32L133 70Q137 79 146 75L198 52M625 262L550 295Q541 299 545 308L563 348Q567 357 558 361L469 401" stroke-width="3" stroke-dasharray="6 7"/>
+    <circle cx="206" cy="48" r="7" stroke-width="3"/>
+    <circle cx="206" cy="48" r="2" fill="#744400"/>
+  </g>
+  <rect width="600" height="400" fill="url(#signature)"/>
+</svg>

@@ -4,7 +4,18 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import type { Locale, Messages } from '@shared/i18n/messages'
 import { Icon } from '@shared/ui/atoms/icon'
 
-import { projects, type ProjectId } from '../../data/projects'
+import { projects, ride_components, ride_stores, type ProjectId } from '../../data/projects'
+import FixHouse from '../atoms/fix_house.astro'
+import FixOffer from '../atoms/fix_offer.astro'
+import DispatchRadar from '../atoms/dispatch_radar.astro'
+import Payment from '../atoms/payment.astro'
+import TripCity from '../atoms/trip_city.astro'
+import Whatsapp from '../atoms/whatsapp.astro'
+import PmFacade from '../atoms/pm_facade.astro'
+import PmTeam from '../atoms/pm_team.astro'
+import PmField from '../atoms/pm_field.astro'
+import PmCollection from '../atoms/pm_collection.astro'
+import ProjectScene from '../molecules/project_scene.astro'
 import Cover from '../molecules/cover.astro'
 
 interface Props {
@@ -19,6 +30,36 @@ const project = projects[index]
 if (!project) throw new Error('Unknown project ' + id)
 const next = projects[index + 1] ?? projects[0]
 const story = pages.cases[id]
+const ride = labels.ride_case
+const pm = labels.pm_case
+const fix = labels.fix_case
+const parts = {
+  pm: Object.values(pm.parts),
+  ridenow: ride_components.map((part) => [part.name, ride.components[part.id]]),
+  quikfixs: Object.values(fix.parts),
+}[id]
+const case_title = { pm: pm.title, ridenow: ride.title, quikfixs: fix.title }[id]
+const visit = { pm: pm.visit, ridenow: labels.visit, quikfixs: fix.visit }[id]
+const steps = {
+  pm: (['facade', 'team', 'field', 'collection'] as const).map((key) => ({
+    scene: 'pm_' + key,
+    content: pm.scenes[key],
+    blocks: [pm.stages[key]],
+    key,
+  })),
+  ridenow: (['whatsapp', 'dispatch', 'payment', 'trip'] as const).map((key) => ({
+    scene: 'ride_' + key,
+    content: ride.scenes[key],
+    blocks: key === 'trip' ? [ride.stages.trip, ride.stages.support] : [ride.stages[key]],
+    key,
+  })),
+  quikfixs: (['request', 'broadcast', 'acceptance'] as const).map((key) => ({
+    scene: 'fix_' + key,
+    content: fix.scenes[key],
+    blocks: [fix.stages[key]],
+    key,
+  })),
+}[id]
 const screenshots: readonly string[] = project.screenshots
 ---
 
@@ -27,21 +68,94 @@ const screenshots: readonly string[] = project.screenshots
   <div class="overview">
     <div>
       <p class="micro">0{index + 1} / {labels[project.category]}</p>
-      <h1 class="display">{project.name}</h1>
+      <h1 class:list={['display', { pm: id === 'pm' }]}>{project.name}</h1>
       <p>{labels[project.detail]}</p>
+      {id === 'pm' && <p class="micro tools">{pm.private_access}</p>}
+      {id === 'quikfixs' && <p class="micro status">{fix.status}</p>}
       {project.tools.length > 0 && <p class="micro tools">{project.tools.join(' · ')}</p>}
       {
         project.link && (
-          <a class="text_link" href={project.link}>
-            {labels.visit} <Icon name="north_east" />
-          </a>
+          <div class="actions">
+            <a href={project.link} target="_blank" rel="noopener noreferrer">
+              {visit} <Icon name="north_east" size={16} />
+            </a>
+            {project.id === 'quikfixs' && (
+              <a href={project.store} target="_blank" rel="noopener noreferrer">
+                {fix.store} <Icon name="north_east" size={16} />
+              </a>
+            )}
+            {project.id === 'ridenow' &&
+              ride_stores.map((store) => (
+                <a href={store.link} target="_blank" rel="noopener noreferrer">
+                  {store.name} <Icon name="north_east" size={16} />
+                </a>
+              ))}
+          </div>
         )
       }
     </div>
     <Cover id={id} is_featured />
   </div>
   <section><h2>{pages.challenge}</h2><p>{story.challenge}</p></section>
-  <section><h2>{pages.approach}</h2><p>{story.approach}</p></section>
+  {
+    parts.length > 0 && (
+      <section class="system">
+        <h2>{case_title}</h2>
+        <ol class="parts">
+          {parts.map(([name, detail], position) => (
+            <li>
+              <span class="micro" aria-hidden="true">
+                / 0{position + 1}
+              </span>
+              <h3>{name}</h3>
+              <p>{detail}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+  <section class:list={{ approach: steps.length > 0 }}>
+    <h2>{pages.approach}</h2>
+    <p>{story.approach}</p>
+    {
+      steps.length > 0 && (
+        <ol class="journey">
+          {steps.map(({ key, blocks, scene, content }, index) => (
+            <li>
+              <div>
+                {blocks.map(([title, text]) => (
+                  <>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </>
+                ))}
+              </div>
+              <ProjectScene
+                scene={scene}
+                number={index + 1}
+                labels={labels.controls}
+                content={content}
+              >
+                {key === 'request' && <FixHouse {...content} paint={fix.terms.paint} />}
+                {(key === 'broadcast' || key === 'acceptance') && (
+                  <FixOffer {...content} phase={key} terms={fix.terms} />
+                )}
+                {key === 'whatsapp' && <Whatsapp {...content} chat={ride.chat} />}
+                {key === 'dispatch' && <DispatchRadar {...content} />}
+                {key === 'payment' && <Payment {...content} receipt={ride.receipt} />}
+                {key === 'trip' && <TripCity {...content} />}
+                {key === 'facade' && <PmFacade {...content} />}
+                {key === 'team' && <PmTeam {...content} terms={pm.terms} />}
+                {key === 'field' && <PmField {...content} terms={pm.terms} />}
+                {key === 'collection' && <PmCollection {...content} terms={pm.terms} />}
+              </ProjectScene>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </section>
   {
     screenshots.length > 0 && (
       <section>
@@ -87,6 +201,10 @@ const screenshots: readonly string[] = project.screenshots
     margin: 0.24em 0;
     overflow-wrap: anywhere;
   }
+  h1.pm {
+    font-size: clamp(2rem, 4.7vw, 5rem);
+    overflow-wrap: normal;
+  }
   h2 {
     font-size: clamp(2rem, 4vw, 4rem);
     letter-spacing: -0.05em;
@@ -100,9 +218,163 @@ const screenshots: readonly string[] = project.screenshots
     letter-spacing: -0.025em;
     line-height: 1.45;
   }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 1.35rem;
+    border: 1px solid var(--line);
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.7rem;
+  }
+  .status::before {
+    content: '';
+    flex: none;
+    width: 0.22rem;
+    height: 0.85rem;
+    border-inline: 3px solid var(--accent);
+  }
+  .status + .tools {
+    margin-top: 0.85rem;
+  }
   .tools {
     color: var(--muted);
     margin-top: 1.5rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+  }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.875rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .actions a:first-child {
+    background: var(--mint);
+    color: var(--on_mint);
+    border-color: transparent;
+  }
+  .actions a:hover {
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .actions a:focus-visible {
+    outline-color: var(--ink);
+  }
+  .system {
+    display: block;
+    background: var(--mint);
+    color: var(--on_mint);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    border: 0;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2rem, 4vw, 4rem) 0 0;
+  }
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  @media (min-width: 76.01rem) {
+    .parts:has(> li:last-child:nth-child(3)) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .parts li {
+    border-top: 1px solid currentColor;
+    padding-top: 1rem;
+  }
+  .parts h3 {
+    margin-top: 1.5rem;
+  }
+  h3 {
+    font-size: clamp(1.35rem, 1.8vw, 1.85rem);
+    letter-spacing: -0.04em;
+    margin-bottom: 0.65rem;
+  }
+  li p:not(.micro) {
+    font-size: clamp(1rem, 1.18vw, 1.2rem);
+    letter-spacing: -0.012em;
+    line-height: 1.55;
+  }
+  .approach {
+    row-gap: clamp(2rem, 4vw, 4rem);
+    padding-bottom: 0;
+  }
+  .journey {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .journey li {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 5%;
+    border-top: 1px solid var(--line);
+    padding-block: clamp(2rem, 4vw, 4rem);
+  }
+  .journey h3 {
+    font-size: clamp(1.7rem, 2.7vw, 2.9rem);
+    line-height: 1.06;
+    margin-bottom: 1rem;
+  }
+  .journey p {
+    color: var(--muted);
+    max-width: 48ch;
+  }
+  .journey p + h3 {
+    margin-top: 2rem;
+  }
+  @media (min-width: 45.01rem) {
+    .journey li:nth-child(odd) > div {
+      order: 1;
+    }
+  }
+  @media (max-width: 45rem) {
+    .journey li {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .journey li:first-child {
+      border: 0;
+      padding-top: 0.5rem;
+    }
+  }
+  @media (max-width: 76rem) {
+    .parts {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .actions a:first-child {
+      flex-basis: 100%;
+    }
+    .actions a {
+      flex: 1;
+      white-space: nowrap;
+      padding-inline: 0.55rem;
+    }
+  }
+  @media (max-width: 38rem) {
+    .parts {
+      grid-template-columns: 1fr;
+    }
+    .parts h3 {
+      margin-top: 0.65rem;
+    }
   }
   img {
     width: 100%;

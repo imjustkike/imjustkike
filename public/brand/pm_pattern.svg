@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs>
+    <pattern id="panes" width="108" height="186" patternUnits="userSpaceOnUse" x="30" y="-20">
+      <g stroke="#badbff" stroke-width="1.25" opacity=".19">
+        <path d="M0 0v31l54 31 54-31V0M54 62v62L0 155v31m54-62 54 31v31M0 93l54 31 54-31"/>
+        <path d="M0 38l48 28v48L0 86m108-48L60 66v48l48-28M54 131v55"/>
+      </g>
+      <path d="M60 66v48l48-28V38zM0 155l54-31v62H0zM0 0h54v62L0 31z" fill="#9dcaff" opacity=".065"/>
+      <path d="m73 85 11-22m-8 30 16-32" stroke="#badbff" opacity=".18" stroke-width="1.5"/>
+    </pattern>
+    <radialGradient id="clear" r=".67">
+      <stop offset=".3" stop-color="#14213d"/>
+      <stop offset="1" stop-color="#14213d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="signature" cx=".5" cy=".935" r=".24" gradientTransform="translate(0 .51425) scale(1 .45)">
+      <stop offset=".48" stop-color="#14213d"/>
+      <stop offset="1" stop-color="#14213d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#panes)"/>
+  <rect width="600" height="400" fill="url(#clear)"/>
+  <rect width="600" height="400" fill="url(#signature)"/>
+</svg>

@@ -5,6 +5,14 @@ export type Locale = keyof typeof locales
 export const languages = Object.keys(locales) as Locale[]
 export { locales }
 
+export type SceneText = {
+  title: string
+  description: string
+  states: readonly [string, string, string]
+}
+type FixScene = 'request' | 'broadcast' | 'acceptance'
+type PmScene = 'facade' | 'team' | 'field' | 'collection'
+
 export interface Messages {
   landing: {
     seo: string
@@ -90,10 +98,52 @@ export interface Messages {
     title: string
     rides: string
     construction: string
-    cloud: string
+    services: string
     ride_detail: string
+    controls: { simulation: string; pause: string; resume: string }
+    pm_case: {
+      title: string
+      visit: string
+      private_access: string
+      parts: Record<'site' | 'office' | 'mobile', readonly [string, string]>
+      stages: Record<PmScene, readonly [string, string]>
+      scenes: Record<PmScene, SceneText>
+      terms: Record<
+        | 'client'
+        | 'manager'
+        | 'crew'
+        | 'project'
+        | 'progress'
+        | 'balance'
+        | 'paid'
+        | 'contractor'
+        | 'save',
+        string
+      >
+    }
+    ride_case: {
+      title: string
+      scenes: Record<'whatsapp' | 'dispatch' | 'payment' | 'trip', SceneText>
+      components: Record<'backend' | 'app' | 'website' | 'crm', string>
+      chat: { request: string; question: string; location: string; answer: string }
+      receipt: string
+      stages: Record<
+        'whatsapp' | 'dispatch' | 'payment' | 'trip' | 'support',
+        readonly [string, string]
+      >
+    }
     pm_detail: string
     fix_detail: string
+    fix_case: {
+      title: string
+      visit: string
+      store: string
+      status: string
+      parts: Record<'website' | 'ios' | 'android', readonly [string, string]>
+      stages: Record<FixScene, readonly [string, string]>
+      scenes: Record<FixScene, SceneText>
+      terms: Record<'paint' | 'company' | 'independent' | 'accepted' | 'closed', string>
+    }
     visit: string
   }
   contact: {
@@ -170,7 +220,7 @@ export const messages = {
     },
     pages: {
       results: 'Results',
-      work_intro: 'Three projects spanning mobility, construction and cloud services.',
+      work_intro: 'Three projects spanning mobility, construction and on-demand services.',
       read: 'View project',
       all: 'All projects',
       next: 'Next project',
@@ -197,23 +247,23 @@ export const messages = {
         ridenow: {
           result: '',
           challenge:
-            'A rider needs a precise pickup point. A driver needs to judge a request in seconds, even with patchy coverage.',
+            'One passenger can request a taxi while several nearby drivers are comparing trips. How do you keep everyone informed about who accepted, whether the fare was paid and what happens next?',
           approach:
-            'I let riders position the pickup by moving the map. Drivers can compare requests and keep the active trip on their phone if the connection drops.',
+            'I built the service around the decisions people make during a trip. Each step determines what the passenger, the driver and the support team need to see.',
         },
         pm: {
           result: '',
           challenge:
-            'Project managers work at a desk while crews move between job sites. Each team needs access to the project from a different device.',
+            'The office needs to know who is responsible for each job and who owes payment. Crews need to create and update projects while moving between sites. How could both work from the same project?',
           approach:
-            'I worked on the web and desktop tools for the office and the mobile experience for crews on site.',
+            'I kept the public website separate from the company’s internal tools. I made the project the common thread between the CRM and the mobile app.',
         },
         quikfixs: {
           result: '',
           challenge:
-            'The app needed to display information managed in the cloud and send changes back from the interface.',
+            'What happens when several contractors want to take the same job? The offer had to reach everyone at once, but only one person or company could take it.',
           approach:
-            'I connected the app’s screens to Firebase so the interface could read and update data through the same service.',
+            'I built the flow around one rule. Every contractor could see the request, and the first to accept got the job. Follow a painting request from the homeowner to the contractor.',
         },
       },
     },
@@ -247,13 +297,214 @@ export const messages = {
       title: 'Selected work',
       rides: 'Mobility',
       construction: 'Construction',
-      cloud: 'Cloud services',
+      services: 'On-demand services',
       ride_detail:
-        'I built and launched a ride-hailing app in Venezuela and its operations CRM. I connected riders and drivers through maps and notifications, wrote trip logic in Cloud Functions and integrated payments with local banks.',
+        'RideNow connects passengers with taxi drivers in Venezuela. It’s my largest project to date. I designed and built the entire service myself, from the mobile app to the tools the operations team uses every day.',
+      controls: {
+        simulation: 'Simulation',
+        pause: 'Pause',
+        resume: 'Resume',
+      },
+      ride_case: {
+        title: 'Four parts of RideNow',
+        chat: {
+          request: 'Hi! I need a taxi.',
+          question: 'Where’s the pickup?',
+          location: 'My location',
+          answer: 'Request received!',
+        },
+        receipt: 'Receipt',
+        scenes: {
+          whatsapp: {
+            title: 'WhatsApp',
+            description:
+              'A passenger requests a taxi in WhatsApp, shares their pickup location and gets confirmation from RideNow.',
+            states: ['Requesting a taxi', 'Sharing location', 'Request received'],
+          },
+          payment: {
+            title: 'Payment',
+            description:
+              'After a driver accepts, a card payment is processed through Stripe and a receipt confirms the fare.',
+            states: ['Card selected', 'Verifying payment', 'Payment confirmed'],
+          },
+          dispatch: {
+            title: 'Dispatch',
+            description:
+              'A request reaches three nearby drivers. One accepts and follows the route to the passenger.',
+            states: ['Finding drivers', 'Offers sent', 'Ride accepted'],
+          },
+          trip: {
+            title: 'Trip',
+            description:
+              'An isometric taxi picks up a passenger and travels through the city to the destination.',
+            states: ['Pickup', 'On the way', 'Arrived'],
+          },
+        },
+        components: {
+          backend:
+            'I wrote the backend that distributes requests, updates trip status and handles payment confirmations. I used Firebase Realtime Database for live offers.',
+          app: 'I designed the passenger and driver interfaces in React Native with Expo. I integrated third-party sign-in and session management for both experiences.',
+          website:
+            'I built the public website so passengers can explore ride options and prospective drivers can learn how to join. Both can download the same app.',
+          crm: 'I built a React dashboard for the operations team to review driver applications manually, handle incidents and track payments and collections. I also integrated Meta Business.',
+        },
+        stages: {
+          whatsapp: [
+            'Requesting a taxi',
+            'I designed the pickup around a fixed pin. Passengers move the map until the pin marks the right entrance. I also integrated WhatsApp Business so people can request a taxi from a chat.',
+          ],
+          dispatch: [
+            'Sharing offers with drivers',
+            'Sending a request to one driver at a time meant waiting for each response. I switched to sending it to several nearby drivers at once. Drivers can compare offers by distance to pickup and destination before choosing one.',
+          ],
+          payment: [
+            'Collecting the fare',
+            'I moved payment to the point when a driver accepts. The driver can head to the pickup once payment is confirmed. I integrated Pago Móvil and C2P with Venezuelan banks and Stripe for international payments.',
+          ],
+          trip: [
+            'Keeping the trip in reach',
+            'I used Firebase Cloud Messaging for background notifications and campaigns. In-app chat lets riders and drivers coordinate. If coverage drops, the driver can still see the active trip stored on the phone.',
+          ],
+          support: [
+            'Resolving incidents',
+            'When a passenger reports a payment issue, support needs the trip details too. I brought trip records, payments and collections together in the CRM so the team can check what happened.',
+          ],
+        },
+      },
       pm_detail:
-        'I built features that connect project managers at their desks with crews on site. The web, desktop and mobile apps help both sides coordinate renovation and construction projects.',
+        'I built the public website, private CRM and internal mobile app for PM Arquitectural Glass & Mirror. Together they cover the work from a client’s first inquiry to collecting payment for a completed job.',
+      pm_case: {
+        title: 'Three tools for PM',
+        visit: 'Visit PM website',
+        private_access: 'Internal use only · CRM and mobile app',
+        parts: {
+          site: [
+            'Public website',
+            'A place for potential clients to explore glasswork and remodeling services, see completed projects and request a quote.',
+          ],
+          office: [
+            'Private CRM',
+            'The office manages clients, workers, project managers and the money due on each job.',
+          ],
+          mobile: [
+            'Mobile app',
+            'The company’s own field crews can create projects and keep job details up to date from the site.',
+          ],
+        },
+        stages: {
+          facade: [
+            'Showing the finished work',
+            'For a client choosing a glass installer, a finished job tells a clearer story than a list of materials. I built the website around services and a gallery of completed work, with a direct path to requesting a quote.',
+          ],
+          team: [
+            'Putting the team together',
+            'I organized the CRM around a question the office needs to answer for each job. Who hired PM, who manages the project and which workers are assigned to it? The project record brings those people together.',
+          ],
+          field: [
+            'Creating a project on site',
+            'A job can start with a site visit. I built the private mobile app so the team can create the project there, add the job details and update them as the work progresses.',
+          ],
+          collection: [
+            'Tracking subcontract payments',
+            'When another company hires PM as a subcontractor, that company owes PM for the work. I linked each payment to the project in the CRM so the office can check what the contractor has paid and what is still due.',
+          ],
+        },
+        scenes: {
+          facade: {
+            title: 'Glasswork',
+            description:
+              'A technical drawing becomes a glazed pavilion as the frame and glass panels slide into place.',
+            states: ['Floor plan', 'Installing glass', 'Facade complete'],
+          },
+          team: {
+            title: 'CRM',
+            description: 'A project connects the client, the project manager and the crew.',
+            states: ['Project created', 'Linking people', 'Team assigned'],
+          },
+          field: {
+            title: 'Mobile app',
+            description: 'A project plan appears on a phone and the field team saves its progress.',
+            states: ['New project', 'Adding details', 'Project saved'],
+          },
+          collection: {
+            title: 'Payments',
+            description:
+              'A simulated project balance falls as payments from the contractor are recorded.',
+            states: ['Balance due', 'Recording payments', 'Paid in full'],
+          },
+        },
+        terms: {
+          client: 'Client',
+          manager: 'Manager',
+          crew: 'Crew',
+          project: 'Project',
+          progress: 'Progress',
+          balance: 'Balance due',
+          paid: 'Paid',
+          contractor: 'Contractor',
+          save: 'Saved',
+        },
+      },
       fix_detail:
-        'I developed app features backed by Firebase, connecting the interface to cloud services.',
+        'QuikFixs connected people who needed a job done with independent professionals and companies offering services. I worked on the iOS app and its Firebase integration.',
+      fix_case: {
+        title: 'What was released',
+        visit: 'Project website',
+        store: 'App Store listing',
+        status: 'Project on hold · Service offline',
+        parts: {
+          website: [
+            'Website',
+            'The public site introduced the services and explained how customers and contractors could use QuikFixs.',
+          ],
+          ios: [
+            'iOS app',
+            'The app launched on iOS. Its App Store listing remains available for reference, but the service is no longer operating.',
+          ],
+          android: ['Android', 'The project went on hold before the Android version was released.'],
+        },
+        stages: {
+          request: [
+            'Describing the job',
+            'A homeowner might need a room painted today and a lawn mowed next week. I built a common request flow for jobs ranging from gardening to electrical installation and renovation. Here, the homeowner wants the exterior of the house painted.',
+          ],
+          broadcast: [
+            'Reaching everyone at once',
+            'I connected the app to Firebase. When the customer submitted a request, all contractors received the same offer at once. Independent professionals and companies had the same opportunity to take the job.',
+          ],
+          acceptance: [
+            'Who gets the job?',
+            'The first contractor to accept got the job. In this example, the independent painter responds before the other two. The customer now has one contractor, and the same job is no longer available to anyone else.',
+          ],
+        },
+        scenes: {
+          request: {
+            title: 'Request',
+            description:
+              'A roller paints the front of a small house to illustrate a painting request.',
+            states: ['Choosing a service', 'Exterior painting', 'Request ready'],
+          },
+          broadcast: {
+            title: 'Distribution',
+            description:
+              'One painting request reaches a company and two independent professionals at the same time.',
+            states: ['Request created', 'Sending offer', 'Offer delivered'],
+          },
+          acceptance: {
+            title: 'Assignment',
+            description:
+              'The first independent professional accepts. The same offer closes for the remaining contractors.',
+            states: ['Offer open', 'First response', 'Job assigned'],
+          },
+        },
+        terms: {
+          paint: 'Painting',
+          company: 'Company',
+          independent: 'Independent',
+          accepted: 'Accepted',
+          closed: 'Closed',
+        },
+      },
       visit: 'Visit RideNow',
     },
     contact: {
@@ -328,7 +579,7 @@ export const messages = {
     },
     pages: {
       results: 'Resultados',
-      work_intro: 'Tres proyectos de movilidad, construcción y servicios en la nube.',
+      work_intro: 'Tres proyectos de movilidad, construcción y servicios bajo demanda.',
       read: 'Ver proyecto',
       all: 'Todos los proyectos',
       next: 'Siguiente proyecto',
@@ -356,23 +607,23 @@ export const messages = {
         ridenow: {
           result: '',
           challenge:
-            'El pasajero necesita indicar el punto de recogida con precisión. El conductor tiene segundos para valorar la solicitud, incluso con poca cobertura.',
+            'Cuando un pasajero pide un taxi, varios conductores cercanos pueden estar comparando viajes. ¿Cómo hacer que todos sepan quién aceptó la solicitud, si se confirmó el pago y qué toca hacer después?',
           approach:
-            'El pasajero puede ajustar la recogida moviendo el mapa. El conductor puede comparar solicitudes y conservar el viaje activo en el teléfono si se queda sin conexión.',
+            'Para diseñar cada paso del viaje, partí de las decisiones que toman el pasajero, el conductor y el equipo de soporte. Eso me ayudó a definir qué información mostrar a cada uno y en qué momento.',
         },
         pm: {
           result: '',
           challenge:
-            'Los responsables coordinan los proyectos desde la oficina y los equipos se desplazan entre obras. Cada grupo necesita consultar el proyecto desde un dispositivo distinto.',
+            'La oficina necesita saber quién está a cargo de cada obra y quién debe pagarla. Los equipos se desplazan entre obras y necesitan crear y actualizar proyectos desde el móvil. ¿Cómo hacer que ambos trabajen sobre la misma información?',
           approach:
-            'Trabajé en las herramientas web y de escritorio para la oficina y en la experiencia móvil para los equipos en obra.',
+            'Separé la web que visitan los clientes de las herramientas internas de la empresa. En el CRM y la app móvil, organicé la información alrededor de una misma ficha de proyecto.',
         },
         quikfixs: {
           result: '',
           challenge:
-            'La aplicación necesitaba mostrar información gestionada en la nube y enviar cambios desde la interfaz.',
+            '¿Qué pasa cuando varios contratistas quieren aceptar el mismo trabajo? La oferta tenía que llegar a todos a la vez y solo una persona o empresa podía quedarse con ella.',
           approach:
-            'Conecté las pantallas con Firebase para que la interfaz pudiera consultar y actualizar datos a través del mismo servicio.',
+            'Organicé el proceso alrededor de una regla sencilla. Todos recibían la solicitud y el primero en aceptarla se quedaba con el trabajo. Así funcionaba para alguien que quería pintar su casa.',
         },
       },
     },
@@ -407,13 +658,219 @@ export const messages = {
       title: 'Proyectos',
       rides: 'Movilidad',
       construction: 'Construcción',
-      cloud: 'Servicios en la nube',
+      services: 'Servicios bajo demanda',
       ride_detail:
-        'Desarrollé y lancé una app de viajes en Venezuela y su CRM de operaciones. Conecté a pasajeros y conductores con mapas y notificaciones, implementé la lógica de viajes en Cloud Functions e integré pagos con bancos locales.',
+        'RideNow conecta a pasajeros con taxistas en Venezuela. Es el proyecto más grande que he hecho hasta ahora. Diseñé y desarrollé por mi cuenta todo el servicio, desde la app hasta las herramientas del equipo de operaciones.',
+      controls: {
+        simulation: 'Simulación',
+        pause: 'Pausar',
+        resume: 'Reanudar',
+      },
+      ride_case: {
+        title: 'Las cuatro partes de RideNow',
+        chat: {
+          request: '¡Hola! Necesito un taxi.',
+          question: '¿Dónde te recogemos?',
+          location: 'Mi ubicación',
+          answer: '¡Solicitud recibida!',
+        },
+        receipt: 'Recibo',
+        scenes: {
+          whatsapp: {
+            title: 'WhatsApp',
+            description:
+              'Un pasajero pide un taxi por WhatsApp, comparte el punto de recogida y recibe la confirmación de RideNow.',
+            states: ['Petición de taxi', 'Enviando ubicación', 'Solicitud recibida'],
+          },
+          payment: {
+            title: 'Pago',
+            description:
+              'Tras la aceptación del conductor, Stripe procesa el pago con tarjeta y se emite el recibo del viaje.',
+            states: ['Tarjeta elegida', 'Verificando pago', 'Pago confirmado'],
+          },
+          dispatch: {
+            title: 'Asignación',
+            description:
+              'Tres conductores cercanos reciben una solicitud. Uno acepta y sigue la ruta hasta el pasajero.',
+            states: ['Buscando conductores', 'Ofertas enviadas', 'Viaje aceptado'],
+          },
+          trip: {
+            title: 'Viaje',
+            description:
+              'Un taxi isométrico recoge al pasajero y recorre la ciudad hasta llegar a su destino.',
+            states: ['Recogida', 'En camino', 'En destino'],
+          },
+        },
+        components: {
+          backend:
+            'Programé la lógica que distribuye solicitudes, actualiza el estado del viaje y procesa las confirmaciones de pago. Usé Firebase Realtime Database para las ofertas en tiempo real.',
+          app: 'Diseñé las interfaces de pasajero y conductor y las desarrollé con React Native y Expo. Integré el inicio de sesión con terceros y la gestión de sesiones para ambos perfiles.',
+          website:
+            'Construí la web pública para que los pasajeros conozcan las opciones de viaje y los conductores sepan cómo incorporarse. Ambos pueden descargar la misma app.',
+          crm: 'Desarrollé un panel en React para verificar conductores manualmente, atender incidencias y consultar pagos y cobros. También integré Meta Business en el CRM.',
+        },
+        stages: {
+          whatsapp: [
+            'Pedir un taxi',
+            'Para precisar la recogida, dejé el marcador fijo en el centro de la pantalla. El pasajero mueve el mapa hasta señalar la entrada correcta. También integré WhatsApp Business para que pueda pedir un taxi desde el chat.',
+          ],
+          dispatch: [
+            'Distribuir las ofertas',
+            'Al enviar la solicitud a un conductor por turno, el pasajero tenía que esperar cada respuesta. Cambié el sistema para ofrecer el viaje a varios conductores cercanos a la vez. Cada uno puede comparar la distancia hasta la recogida y el destino de varias ofertas antes de elegir.',
+          ],
+          payment: [
+            'Confirmar el cobro',
+            'Moví el pago al momento en que un conductor acepta el viaje. Una vez confirmado el cobro, el conductor puede ir a buscar al pasajero. Integré Pago Móvil y C2P con bancos venezolanos y Stripe para los pagos internacionales.',
+          ],
+          trip: [
+            'Mantener el contacto',
+            'Implementé notificaciones en segundo plano y campañas con Firebase Cloud Messaging. El chat de la app permite coordinar la recogida. Si se pierde la cobertura, el conductor conserva los datos del viaje activo en el teléfono.',
+          ],
+          support: [
+            'Resolver una incidencia',
+            'Cuando un pasajero reporta un problema con un cobro, soporte también necesita saber qué pasó con el viaje. Reuní los registros de viajes, pagos y cobros en el CRM para que el equipo pueda contrastarlos desde el mismo panel.',
+          ],
+        },
+      },
       pm_detail:
-        'Desarrollé funciones para conectar a los responsables de proyecto en la oficina con los equipos en obra. Las aplicaciones web, de escritorio y móviles les permiten coordinar reformas y proyectos de construcción.',
+        'Desarrollé la web pública, el CRM privado y la app móvil interna de PM Arquitectural Glass & Mirror. Las tres herramientas cubren el recorrido desde la primera consulta de un cliente hasta el cobro de la obra.',
+      pm_case: {
+        title: 'Tres herramientas para PM',
+        visit: 'Visitar la web de PM',
+        private_access: 'Uso interno · CRM y app móvil',
+        parts: {
+          site: [
+            'Web pública',
+            'Los clientes pueden explorar los servicios de cristalería y reformas, ver obras terminadas y solicitar un presupuesto.',
+          ],
+          office: [
+            'CRM privado',
+            'Desde la oficina se gestionan los clientes, los trabajadores, los responsables de obra y los cobros de cada proyecto.',
+          ],
+          mobile: [
+            'App móvil',
+            'El equipo de PM puede crear proyectos y mantener al día la información de cada obra desde el lugar de trabajo.',
+          ],
+        },
+        stages: {
+          facade: [
+            'Mostrar el trabajo terminado',
+            'Para elegir quién instalará una fachada de vidrio, ayuda ver cómo quedó una obra similar. Organicé la web en torno a los servicios y la galería de proyectos terminados, con acceso directo a la solicitud de presupuesto.',
+          ],
+          team: [
+            'Organizar el equipo de cada obra',
+            'Diseñé el CRM para que la oficina pudiera responder tres preguntas desde la ficha del proyecto. ¿Quién contrató a PM? ¿Quién dirige la obra? ¿Qué trabajadores están asignados? Así se puede consultar el papel de cada persona en cada proyecto.',
+          ],
+          field: [
+            'Crear un proyecto a pie de obra',
+            'Una obra puede empezar con una visita. Desarrollé la app privada para que el equipo pueda dar de alta el proyecto allí mismo, añadir los datos del trabajo y actualizarlos conforme avanza la obra.',
+          ],
+          collection: [
+            'Controlar los cobros como subcontratista',
+            'Cuando otra empresa subcontrata a PM, es esa empresa la que debe pagar por el trabajo. Vinculé los cobros a cada proyecto en el CRM para que la oficina pueda revisar cuánto ha pagado el contratista y qué importe queda pendiente.',
+          ],
+        },
+        scenes: {
+          facade: {
+            title: 'Cristalería',
+            description:
+              'Un plano se convierte en un pabellón al montar la estructura y los paneles de vidrio.',
+            states: ['Plano de obra', 'Instalando el vidrio', 'Fachada terminada'],
+          },
+          team: {
+            title: 'CRM',
+            description:
+              'La ficha del proyecto se conecta con el cliente, el responsable de obra y el equipo.',
+            states: ['Proyecto creado', 'Vinculando personas', 'Equipo asignado'],
+          },
+          field: {
+            title: 'App móvil',
+            description:
+              'El equipo registra el plano de una obra en el teléfono y guarda el avance del proyecto.',
+            states: ['Nuevo proyecto', 'Añadiendo datos', 'Proyecto guardado'],
+          },
+          collection: {
+            title: 'Cobros',
+            description:
+              'El saldo pendiente de una obra disminuye al registrar los pagos del contratista.',
+            states: ['Saldo pendiente', 'Registrando cobros', 'Cobro completo'],
+          },
+        },
+        terms: {
+          client: 'Cliente',
+          manager: 'Responsable',
+          crew: 'Equipo',
+          project: 'Proyecto',
+          progress: 'Avance',
+          balance: 'Pendiente',
+          paid: 'Cobrado',
+          contractor: 'Contratista',
+          save: 'Guardado',
+        },
+      },
       fix_detail:
-        'Desarrollé funciones de la aplicación con Firebase y conecté la interfaz con servicios en la nube.',
+        'QuikFixs conectaba a personas que necesitaban un servicio con profesionales independientes y empresas que lo ofrecían. Trabajé en la app de iOS y su integración con Firebase.',
+      fix_case: {
+        title: 'Qué llegó a publicarse',
+        visit: 'Web del proyecto',
+        store: 'Ficha en App Store',
+        status: 'Proyecto en pausa · Servicio inactivo',
+        parts: {
+          website: [
+            'Sitio web',
+            'La web pública presentaba los servicios y explicaba cómo funcionaba QuikFixs para clientes y contratistas.',
+          ],
+          ios: [
+            'App para iOS',
+            'La aplicación se publicó en iOS. La ficha de App Store se conserva como referencia, aunque el servicio ya no está operativo.',
+          ],
+          android: [
+            'Android',
+            'El proyecto quedó en pausa antes de que se publicara la versión para Android.',
+          ],
+        },
+        stages: {
+          request: [
+            'Describir el trabajo',
+            'Una persona podía necesitar que le pintaran la casa y, otra semana, que le cortaran el césped. Diseñé un mismo proceso de solicitud para trabajos de jardinería, instalaciones eléctricas, reformas y otros servicios. En este ejemplo, el cliente pide pintar la fachada.',
+          ],
+          broadcast: [
+            'Avisar a todos a la vez',
+            'Conecté la app con Firebase. Al enviar la solicitud, todos los contratistas recibían la misma oferta al mismo tiempo. Tanto una empresa como un profesional independiente podían aceptar el trabajo.',
+          ],
+          acceptance: [
+            '¿Quién se quedaba con el trabajo?',
+            'El primero en aceptar se quedaba con el servicio. En el ejemplo, un pintor independiente responde antes que los demás. El cliente ya tiene un contratista asignado y el trabajo deja de estar disponible para el resto.',
+          ],
+        },
+        scenes: {
+          request: {
+            title: 'Solicitud',
+            description:
+              'Un rodillo pinta la fachada de una casa para ilustrar el servicio solicitado.',
+            states: ['Elegir servicio', 'Pintura exterior', 'Solicitud lista'],
+          },
+          broadcast: {
+            title: 'Distribución',
+            description:
+              'Una empresa y dos profesionales independientes reciben a la vez la misma solicitud de pintura.',
+            states: ['Solicitud creada', 'Enviando oferta', 'Oferta entregada'],
+          },
+          acceptance: {
+            title: 'Asignación',
+            description:
+              'Un profesional independiente acepta primero y la oferta se cierra para los demás contratistas.',
+            states: ['Oferta abierta', 'Primera respuesta', 'Trabajo asignado'],
+          },
+        },
+        terms: {
+          paint: 'Pintura',
+          company: 'Empresa',
+          independent: 'Independiente',
+          accepted: 'Aceptada',
+          closed: 'Cerrada',
+        },
+      },
       visit: 'Visitar RideNow',
     },
     contact: {

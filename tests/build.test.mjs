@@ -145,6 +145,16 @@ for (const prefix of ['/', '/es/']) {
           html.match(/<a [^>]+hreflang="[^"]+"[^>]*>/g)?.some((link) => link.includes(target)),
         )
       }
+      const site = 'https://imjustkike.com'
+      for (const [link, href] of html.matchAll(/<a\s[^>]*?\bhref="([^"]*)"[^>]*>/g)) {
+        const url = new URL(href, site)
+        if (['http:', 'https:'].includes(url.protocol) && url.origin !== site) {
+          assert.match(link, /\starget="_blank"/)
+          assert.match(link, /\srel="noopener noreferrer"/)
+        } else {
+          assert.doesNotMatch(link, /\starget=/)
+        }
+      }
       for (const [, target, anchor] of html.matchAll(/href="(\/[^"]*\/|\/)"|href="(#[^"]+)"/g)) {
         if (anchor) assert.ok(html.includes(' id="' + anchor.slice(1) + '"'))
         if (target)
@@ -159,10 +169,59 @@ for (const prefix of ['/', '/es/']) {
         assert.ok(html.includes(prefix === '/' ? 'The challenge' : 'El reto'))
         assert.ok(html.includes(prefix === '/' ? 'How I tackled it' : 'Cómo lo abordé'))
         assert.ok(!html.includes('<h2>' + (prefix === '/' ? 'Results' : 'Resultados') + '</h2>'))
-        for (const size of [640, 1440]) {
-          const asset = '/images/work/' + id + '_' + size + '.webp'
-          assert.ok(html.includes(asset))
-          assert.equal(readFileSync('dist' + asset).toString('ascii', 8, 12), 'WEBP')
+        if (id === 'quikfixs') {
+          assert.ok(html.includes('href="https://www.quikfixs.com/"'))
+          assert.ok(
+            html.includes(
+              'href="https://apps.apple.com/es/app/quikfixs-on-demand-help/id6746816542"',
+            ),
+          )
+          assert.ok(html.includes(prefix === '/' ? 'Service offline' : 'Servicio inactivo'))
+          assert.ok(html.includes(prefix === '/' ? 'first to accept' : 'primero en aceptar'))
+          assert.ok(html.includes('Android'))
+          assert.doesNotMatch(html, /play\.google\.com/)
+        }
+        if (id === 'pm') {
+          assert.ok(html.includes('href="https://www.pmarquitecturalglassmirror.com/"'))
+          assert.ok(html.includes(prefix === '/' ? 'Internal use only' : 'Uso interno'))
+          assert.doesNotMatch(html, /apps\.apple\.com|play\.google\.com/)
+        }
+        if (id === 'ridenow') {
+          for (const name of ['Cloud Functions', 'RideNow App', 'RideNow Website', 'RideNow CRM']) {
+            assert.ok(html.includes('>' + name + '</h3>'))
+          }
+          assert.ok(
+            html.includes(
+              prefix === '/' ? 'Sharing offers with drivers' : 'Distribuir las ofertas',
+            ),
+          )
+          for (const url of [
+            'https://www.ridenowtaxis.com/',
+            'https://apps.apple.com/ve/app/ridenow-viaja-y-conduce/id6742415073',
+            'https://play.google.com/store/apps/details?id=com.ridenow.taxi',
+          ])
+            assert.ok(html.includes('href="' + url + '"'))
+        }
+        const asset = '/images/work/' + id + '_1440.webp'
+        assert.ok(html.includes('property="og:image" content="' + site + asset + '"'))
+        assert.equal(readFileSync('dist' + asset).toString('ascii', 8, 12), 'WEBP')
+      }
+      if (!path || path === 'work' || path.startsWith('work/')) {
+        const ids = path.startsWith('work/') ? [path.split('/')[1]] : projects
+        const covers = html.match(/<div data-project-cover="[^"]+"[^>]*>.*?<\/div>/gs) ?? []
+        assert.equal(covers.length, ids.length)
+        for (const id of ids) {
+          const cover = covers.find((item) => item.includes('data-project-cover="' + id + '"'))
+          assert.ok(cover?.includes('src="/brand/' + id + '.svg"'))
+          const pattern = '/brand/' + id + '_pattern.svg'
+          assert.ok(cover.includes('src="' + pattern + '"'))
+          assert.match(readFileSync('dist' + pattern, 'utf8'), /<pattern /)
+          assert.ok(cover.includes('dev by'))
+          const background = { ridenow: '#ffcf25', pm: '#14213d', quikfixs: '#ffd02a' }
+          assert.ok(cover.includes(background[id]))
+          const variant = id === 'pm' ? 'light' : 'dark'
+          assert.ok(cover.includes('src="/brand/logo_' + variant + '.svg"'))
+          assert.match(readFileSync('dist/brand/' + id + '.svg', 'utf8'), /<svg [^>]*viewBox=/)
         }
       }
     })
@@ -249,3 +308,44 @@ test('only landing pages opt into lazy motion and expose a localized replay cont
     }
   }
 })
+
+for (const [project, scenes] of [
+  ['ridenow', ['ride_whatsapp', 'ride_dispatch', 'ride_payment', 'ride_trip']],
+  ['quikfixs', ['fix_request', 'fix_broadcast', 'fix_acceptance']],
+  ['pm', ['pm_facade', 'pm_team', 'pm_field', 'pm_collection']],
+]) {
+  test(project + ' scenes have localized controls, descriptions and valid SVG references', () => {
+    for (const [prefix, pause, resume] of [
+      ['/', 'Pause', 'Resume'],
+      ['/es/', 'Pausar', 'Reanudar'],
+    ]) {
+      const html = readFileSync('dist' + prefix + 'work/' + project + '/index.html', 'utf8')
+      const figures = [
+        ...html.matchAll(/<figure data-project-scene="([^"]+)"[^>]*>(.*?)<\/figure>/gs),
+      ]
+      assert.deepEqual(
+        figures.map(([, scene]) => scene),
+        scenes,
+      )
+      for (const [, scene, content] of figures) {
+        assert.ok(content.includes('aria-controls="' + scene + '"'))
+        assert.ok(content.includes('data-pause="' + pause + '"'))
+        assert.ok(content.includes('data-resume="' + resume + '"'))
+        assert.match(content, /<svg [^>]+role="img"/)
+        const ids = [...content.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id)
+        assert.equal(new Set(ids).size, ids.length)
+        for (const [, id] of content.matchAll(
+          /(?:aria-labelledby="|aria-describedby="|href="#|url\(#)([\w-]+)/g,
+        )) {
+          assert.ok(ids.includes(id), id)
+        }
+      }
+      for (const page of ['', 'work/']) {
+        assert.doesNotMatch(
+          readFileSync('dist' + prefix + page + 'index.html', 'utf8'),
+          /<figure data-project-scene=/,
+        )
+      }
+    }
+  })
+}

@@ -1,0 +1,267 @@
+---
+import type { Messages } from '@shared/i18n/messages'
+interface Props {
+  title: string
+  description: string
+  phase: 'broadcast' | 'acceptance'
+  terms: Messages['work']['fix_case']['terms']
+}
+const { title, description, phase, terms } = Astro.props
+const id = 'fix_' + phase
+const broadcast = phase === 'broadcast'
+const providers = [terms.company, terms.independent, terms.independent]
+---
+
+<svg
+  id={id}
+  viewBox="0 0 640 420"
+  role="img"
+  aria-labelledby={id + '_title'}
+  aria-describedby={id + '_desc'}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  fill="none"
+>
+  <title id={id + '_title'}>{title}</title><desc id={id + '_desc'}>{description}</desc>
+  <defs>
+    <pattern id={id + '_grid'} width="24" height="24" patternUnits="userSpaceOnUse"
+      ><circle cx="2" cy="2" r="1.5" fill="var(--grid)"></circle></pattern
+    >
+    <g id={id + '_check'} stroke="#402819" stroke-width="4"
+      ><circle r="19" fill="var(--light)" stroke="none"></circle><path d="M-9 0 -2 7 10 -7"
+      ></path></g
+    >
+  </defs>
+  <rect width="640" height="420" fill={'url(#' + id + '_grid)'} opacity=".65"></rect>
+  {
+    broadcast ? (
+      <g>
+        <g transform="translate(145 210)">
+          <circle class="pulse" r="122" stroke="var(--light)" opacity=".3" stroke-width="2" />
+          <circle r="104" fill="#2c221b" stroke="#a67748" stroke-dasharray="3 7" stroke-width="2" />
+          <rect
+            x="-47"
+            y="-59"
+            width="86"
+            height="37"
+            rx="8"
+            fill="#e48244"
+            stroke="#ffd99d"
+            stroke-width="4"
+          />
+          <path d="M40 -41H51V-7H-5V10" stroke="#fcf1d8" stroke-width="6" />
+          <path d="M-5 8V33" stroke="var(--light)" stroke-width="15" />
+          <text y="73" font-size="24" font-weight="600" text-anchor="middle" fill="#fff1d7">
+            {terms.paint}
+          </text>
+        </g>
+        {providers.map((provider, i) => {
+          const y = 82 + i * 128
+          const line = 'M249 210 C310 210 284 ' + y + ' 341 ' + y
+          return (
+            <g>
+              <path d={line} stroke="#67472f" stroke-width="5" />
+              <path
+                class="send"
+                d={line}
+                stroke="var(--light)"
+                pathLength="1"
+                stroke-dasharray="1"
+                stroke-width="4"
+              />
+              <g transform={'translate(334 ' + y + ')'}>
+                <rect width="280" height="92" y="-46" rx="19" fill="#35271f" stroke="#956b48" />
+                <text x="20" y="-8" font-size="21" fill="var(--mist)" font-family="var(--mono)">
+                  0{i + 1}
+                </text>
+                <text x="20" y="23" font-size="23" fill="#fff2dd">
+                  {provider}
+                </text>
+                <g transform="translate(237 0)">
+                  <path
+                    d="M-20 -13H20V13H-20Z M-20 -13 0 2 20 -13"
+                    stroke="var(--mist)"
+                    stroke-width="3"
+                  />
+                  <g class="delivered">
+                    <circle r="26" fill="#35271f" />
+                    <use href={'#' + id + '_check'} />
+                  </g>
+                </g>
+              </g>
+            </g>
+          )
+        })}
+      </g>
+    ) : (
+      <g>
+        <path
+          d="M273 43V382M325 43V382M377 43V382M429 43V382"
+          stroke="#875d41"
+          stroke-dasharray="4 8"
+        />
+        {providers.map((provider, i) => (
+          <g transform={'translate(0 ' + (89 + i * 121) + ')'}>
+            <g class:list={{ muted: i !== 1 }}>
+              <rect
+                x="22"
+                y="-50"
+                width="596"
+                height="100"
+                rx="18"
+                stroke="#866344"
+                fill="#372921"
+                fill-opacity=".72"
+              />
+              {i === 1 && (
+                <rect
+                  class="result"
+                  x="22"
+                  y="-50"
+                  width="596"
+                  height="100"
+                  rx="18"
+                  stroke="var(--light)"
+                  stroke-width="3"
+                />
+              )}
+              <text x="46" y="-8" font-size="20" font-family="var(--mono)" fill="var(--mist)">
+                0{i + 1}
+              </text>
+              <text x="46" y="23" font-size="23" fill="#fff3de">
+                {provider}
+              </text>
+              <path d="M243 0H436" stroke="#735640" stroke-width="8" />
+              <path
+                class:list={['response', { winner: i === 1 }]}
+                d="M243 0H436"
+                stroke={i === 1 ? 'var(--light)' : '#ddb293'}
+                stroke-width="8"
+                pathLength="1"
+                stroke-dasharray="1"
+              />
+              <g class="result">
+                <text
+                  x="531"
+                  y="9"
+                  fill={i === 1 ? 'var(--light)' : '#fff3de'}
+                  font-weight="600"
+                  font-size="23"
+                  text-anchor="middle"
+                >
+                  {i === 1 ? terms.accepted : terms.closed}
+                </text>
+                {i === 1 ? (
+                  <use href={'#' + id + '_check'} x="436" />
+                ) : (
+                  <path d="M428 -8l16 16M444 -8l-16 16" stroke="#f8c5a1" stroke-width="4" />
+                )}
+              </g>
+            </g>
+          </g>
+        ))}
+      </g>
+    )
+  }
+</svg>
+<style>
+  .response {
+    stroke-dashoffset: 0.48;
+  }
+  .winner {
+    stroke-dashoffset: 0;
+  }
+  .muted {
+    opacity: 0.62;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse,
+    .send,
+    .delivered,
+    .response,
+    .result,
+    .muted {
+      animation: fix_pulse var(--speed) ease-in-out infinite var(--play);
+    }
+    .send,
+    .winner {
+      animation-name: fix_send;
+    }
+    .delivered,
+    .result {
+      animation-name: fix_result;
+    }
+    .response:not(.winner) {
+      animation-name: fix_close;
+    }
+    .muted {
+      animation-name: fix_mute;
+    }
+  }
+  @keyframes fix_pulse {
+    0%,
+    20%,
+    48%,
+    76%,
+    100% {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    33%,
+    61% {
+      opacity: 0.7;
+      transform: scale(1.13);
+    }
+    47%,
+    75% {
+      opacity: 0;
+      transform: scale(1.3);
+    }
+  }
+  @keyframes fix_send {
+    0%,
+    20%,
+    100% {
+      stroke-dashoffset: 1;
+    }
+    78%,
+    95% {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fix_close {
+    0%,
+    20%,
+    100% {
+      stroke-dashoffset: 1;
+    }
+    78%,
+    95% {
+      stroke-dashoffset: 0.48;
+    }
+  }
+  @keyframes fix_result {
+    0%,
+    76%,
+    100% {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    81%,
+    95% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fix_mute {
+    0%,
+    77%,
+    100% {
+      opacity: 1;
+    }
+    82%,
+    95% {
+      opacity: 0.62;
+    }
+  }
+</style>

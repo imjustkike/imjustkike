@@ -1,0 +1,304 @@
+---
+interface Props {
+  title: string
+  description: string
+}
+const { title, description } = Astro.props
+// Each diagonal street advances 72 by 42. Draw back to front within each bank.
+const far = [
+  [320, 101, 'park'],
+  [248, 143, 'high'],
+  [392, 143, 'mid'],
+  [176, 185, 'mid'],
+  [320, 185, 'mid'],
+  [104, 227, 'park'],
+  [248, 227, 'plaza'],
+  [176, 269, 'low'],
+] as const
+const near = [
+  [464, 185, 'plaza'],
+  [392, 227, 'low'],
+  [536, 227, 'low'],
+  [320, 269, 'plaza'],
+  [464, 269, 'mid'],
+  [248, 311, 'low'],
+  [392, 311, 'park'],
+  [320, 353, 'low'],
+] as const
+const lane = 'M-144 84 144 -84'
+---
+
+<svg
+  id="ride_trip"
+  viewBox="0 0 640 420"
+  role="img"
+  aria-labelledby="city_title"
+  aria-describedby="city_desc"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+>
+  <title id="city_title">{title}</title><desc id="city_desc">{description}</desc>
+  <defs>
+    <pattern id="ride_mesh" width="72" height="42" patternUnits="userSpaceOnUse"
+      ><path d="M0 0 72 42M0 42 72 0" fill="none" stroke="var(--grid)" opacity=".34"
+      ></path></pattern
+    >
+    <linearGradient id="ride_roof" x2="1" y2="1"
+      ><stop stop-color="#b9dac5"></stop><stop offset="1" stop-color="#5a9684"
+      ></stop></linearGradient
+    >
+    <linearGradient id="ride_wall" x2="0" y2="1"
+      ><stop stop-color="#569586"></stop><stop offset="1" stop-color="#234c45"
+      ></stop></linearGradient
+    >
+    <linearGradient id="ride_leaf" x2="1" y2=".4"
+      ><stop stop-color="#b0ed8f"></stop><stop offset=".55" stop-color="#64ac73"></stop><stop
+        offset="1"
+        stop-color="#2c694f"></stop></linearGradient
+    >
+    <linearGradient id="ride_paint" x2=".2" y2="1"
+      ><stop stop-color="#fff"></stop><stop offset="1" stop-color="#96b9b1"></stop></linearGradient
+    >
+    <radialGradient id="ride_halo"
+      ><stop stop-color="var(--light)" stop-opacity=".55"></stop><stop
+        offset="1"
+        stop-color="var(--light)"
+        stop-opacity="0"></stop></radialGradient
+    >
+    <g id="ride_tree">
+      <ellipse cx="4" rx="11" ry="5" fill="#081f19" opacity=".6"></ellipse>
+      <path d="M0 0V-14" stroke="#24392d" stroke-width="3"></path>
+      <path d="M-9 -15C-9 -32 -3 -38 0 -38S9 -32 9 -15C9 -4 -9 -4 -9 -15" fill="url(#ride_leaf)"
+      ></path>
+      <path d="M-5 -19Q-5 -25 -2 -31" stroke="#d3feb2" opacity=".48" fill="none"></path>
+    </g>
+    <g id="ride_tile">
+      <path d="M-54 0 0 -31 54 0V5L0 36 -54 5Z" fill="#254238"></path>
+      <path d="M-54 0 0 -31 54 0 0 31Z" fill="#467262" stroke="#679480"></path>
+      <path d="M-45 0 0 -26 45 0 0 26Z" fill="#305947"></path>
+    </g>
+    <g id="ride_park">
+      <use href="#ride_tile"></use>
+      <path d="M-24 13 22 -13 M-3 1 -24 -12" stroke="#739881" stroke-width="6" fill="none"></path>
+      <use href="#ride_tree" x="-14" y="-6"></use>
+      <use href="#ride_tree" x="-30" y="2"></use>
+      <use href="#ride_tree" x="21" y="4"></use>
+      <use href="#ride_tree" transform="translate(7 13) scale(.74)"></use>
+    </g>
+    <g id="ride_plaza">
+      <use href="#ride_tile"></use>
+      <path d="M-39 0 0 -23 39 0 0 23Z" fill="#709488"></path>
+      <ellipse cy="2" rx="23" ry="13" fill="#1e504e"></ellipse>
+      <ellipse cy="-2" rx="22" ry="12" fill="#3ba599" stroke="#a8d7ba" stroke-width="3"></ellipse>
+      <ellipse cy="-2" rx="13" ry="6" fill="none" stroke="#a3eadd"></ellipse>
+      <path
+        d="M-10 -2 Q-6 -21 0 -3 Q6 -21 10 -2M0 -3V-19"
+        fill="none"
+        stroke="#cbfff6"
+        stroke-width="2"></path>
+    </g>
+    <g id="ride_floor">
+      <path d="M-31 -14 0 4V19L-31 1Z" fill="url(#ride_wall)"></path>
+      <path d="M0 4 31 -14V1L0 19Z" fill="#193b39"></path>
+      <path d="M-27 -9 -4 4.5V12L-27 -1.5Z" fill="#173c39"></path>
+      <path d="M4 5 27 -8.5V-1.5L4 12Z" fill="#396a60"></path>
+      <path d="M-20 -6v8M-11 -1v8M11 0v9M20 -5v8" stroke="#589381" stroke-width="2"></path>
+      <path d="M-18 -1l5 3M22 -3l3 -2" stroke="#dcffa7" stroke-width="3"></path>
+    </g>
+    <g id="ride_top">
+      <path d="M-32 0 0 -19 32 0 0 19Z" fill="url(#ride_roof)" stroke="#caebd0"></path>
+      <path d="M-24 0 0 -14 24 0 0 14Z" fill="#568979"></path>
+      <path d="M-15 -6 -3 -13 8 -6V0L-4 7 -15 0Z" fill="#24453d"></path>
+      <path d="M-15 -6 -3 -13 8 -6 -4 1Z" fill="#b5d5ba"></path>
+      <path d="M-15 -6 -4 1V7L-15 0Z" fill="#7fae98"></path>
+    </g>
+    {
+      (['low', 'mid', 'high'] as const).map((kind, index) => {
+        const floors = [1, 4, 6][index] ?? 1
+        return (
+          <g id={'ride_' + kind}>
+            <use href="#ride_tile" />
+            <path d="M-30 2 4 -14 48 3 8 25Z" fill="#0b3028" />
+            {Array.from({ length: floors }, (_, level) => (
+              <use href="#ride_floor" y={-15 * level} />
+            ))}
+            <use href="#ride_top" y={-15 * floors} />
+            <use href="#ride_tree" transform="translate(-33 7) scale(.63)" />
+            <use href="#ride_tree" transform="translate(29 9) scale(.5)" />
+          </g>
+        )
+      })
+    }
+    <g id="ride_wheel">
+      <ellipse rx="6.5" ry="8" fill="#071511"></ellipse>
+      <ellipse cx="1" rx="4" ry="5" fill="#889f97"></ellipse>
+      <ellipse cx="1" rx="2" ry="3" fill="#1e3d39"></ellipse>
+    </g>
+    <g id="ride_taxi">
+      <path d="M-47 8 15 -28 48 -8 -13 29Z" fill="#000" opacity=".7"></path>
+      <path
+        d="M-43 0 15 -32 43 -17V-4Q42 1 36 4L-9 30Q-15 33 -21 29L-43 17Z"
+        fill="url(#ride_paint)"
+        transform="translate(0 -7)"></path>
+      <path d="M-43 -6 -15 10V23L-41 10Z" fill="#789d92"></path>
+      <use href="#ride_wheel" x="-4" y="17"></use><use href="#ride_wheel" x="31" y="-3"></use>
+      <path d="M-43 -7 -12 -36 15 -40 43 -24 -15 10Z" fill="#edf9ef"></path>
+      <path d="M-38 -10 -27 -28 -4 -41 22 -26 30 -16 -12 8Z" fill="#163739" stroke="#a8c9c0"></path>
+      <path d="M-27 -28 -4 -42 22 -27 -1 -13Z" fill="white"></path>
+      <path d="M-25 -25 -3 -12 -12 3 -34 -10Z" fill="#36565b"></path>
+      <path d="M-1 -13 -10 6M22 -27 29 -15M11 -19 14 -6" stroke="#dfeee8" stroke-width="3"></path>
+      <path d="M-12 11 38 -18" stroke="#80b93e" stroke-width="3"></path>
+      <path d="M-40 1 -34 4 M-23 11 -18 14" stroke="#ff754d" stroke-width="4"></path>
+      <path d="M-6 -30 0 -34 8 -30V-25L2 -21 -6 -25Z" fill="var(--light)" stroke="#2d6243"></path>
+      <path d="M-6 -30 2 -26 8 -30" fill="none" stroke="#fff"></path>
+    </g>
+    <g id="ride_pin">
+      <ellipse rx="44" ry="23" fill="url(#ride_halo)"></ellipse>
+      <ellipse rx="16" ry="9" stroke="var(--light)" stroke-width="2" fill="var(--surface)"
+      ></ellipse>
+      <path
+        d="M0 -4C-4 -14 -21 -29 -21 -43A21 21 0 1 1 21 -43C21 -29 4 -14 0 -4Z"
+        fill="var(--light)"
+        stroke="#18462d"
+        stroke-width="2"></path>
+      <circle cy="-43" r="9" fill="#123925"></circle>
+    </g>
+  </defs>
+  <rect width="640" height="420" fill="url(#ride_mesh)"></rect>
+  <path d="M14 217 302 49 626 237V249L338 417 14 229Z" fill="#0b2321" stroke="#396659"></path>
+  <path d="M14 217 302 49 626 237 338 405Z" fill="#112525" stroke="#689d89"></path>
+  <g transform="translate(320 227)" stroke="#78998e" stroke-width="1.5" stroke-dasharray="6 7">
+    {
+      [-1, 0, 1].map((i) => (
+        <g>
+          <path d={lane} transform={'translate(' + i * 90 + ' ' + i * 52.5 + ')'} />
+          <path
+            d="M-162 94.5 162 -94.5"
+            transform={'translate(' + i * 72 + ' ' + -i * 42 + ') scale(1 -1)'}
+          />
+        </g>
+      ))
+    }
+  </g>
+  <g transform="translate(-18 -10.5)"
+    >{far.map(([x, y, kind]) => <use href={'#ride_' + kind} x={x} y={y} />)}
+  </g>
+  <g transform="translate(320 227)">
+    {
+      [-1, 0, 1].map((i) => (
+        <g
+          transform={'translate(' + i * 72 + ' ' + -i * 42 + ')'}
+          stroke="#94b9a9"
+          stroke-width="3"
+        >
+          {[-1, 1].map((j) => (
+            <path
+              d={'M' + (j * 21 - 20) + ' ' + (-j * 12.25 - 11.66) + 'l40 23.33'}
+              stroke-dasharray="2 5"
+            />
+          ))}
+        </g>
+      ))
+    }
+    <g stroke="var(--light)">
+      <path d={lane} stroke-width="16" opacity=".14"></path>
+      <path d={lane} stroke-width="5" opacity=".45"></path>
+      <path class="trail" d={lane} stroke-width="5" pathLength="1" stroke-dasharray="1"></path>
+    </g>
+    <g transform="translate(-144 84)"><g class="pickup"><use href="#ride_pin"></use></g></g>
+    <g transform="translate(144 -84)"><g class="destination"><use href="#ride_pin"></use></g></g>
+    <g class="car"><use href="#ride_taxi" transform="scale(.71)"></use></g>
+  </g>
+  <g transform="translate(18 10.5)"
+    >{near.map(([x, y, kind]) => <use href={'#ride_' + kind} x={x} y={y} />)}
+  </g></svg
+>
+<style>
+  .trail {
+    stroke-dashoffset: 0.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .car,
+    .trail,
+    .pickup,
+    .destination {
+      animation: drive var(--speed) cubic-bezier(0.36, 0, 0.4, 1) infinite var(--play);
+      transform-origin: 0 0;
+    }
+    .trail {
+      animation-name: trace;
+    }
+    .pickup {
+      animation-name: pickup;
+    }
+    .destination {
+      animation-name: arrive;
+    }
+  }
+  @keyframes drive {
+    0%,
+    20% {
+      transform: translate(-105px, 61.25px);
+      opacity: 1;
+    }
+    80%,
+    94% {
+      transform: translate(105px, -61.25px);
+      opacity: 1;
+    }
+    97% {
+      transform: translate(105px, -61.25px);
+      opacity: 0;
+    }
+    97.1% {
+      transform: translate(-105px, 61.25px);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(-105px, 61.25px);
+      opacity: 1;
+    }
+  }
+  @keyframes trace {
+    0%,
+    20% {
+      stroke-dashoffset: 0.9;
+    }
+    80%,
+    94% {
+      stroke-dashoffset: 0.1;
+    }
+    98%,
+    100% {
+      stroke-dashoffset: 0.9;
+    }
+  }
+  @keyframes pickup {
+    0%,
+    16%,
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    24%,
+    92% {
+      opacity: 0.35;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes arrive {
+    0%,
+    70%,
+    100% {
+      transform: translateY(0);
+    }
+    78%,
+    87% {
+      transform: translateY(-9px);
+    }
+    82%,
+    93% {
+      transform: translateY(0);
+    }
+  }
+</style>

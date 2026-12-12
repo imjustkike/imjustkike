@@ -57,7 +57,12 @@ export function GithubInsights({ locale, labels, initial, calendar }: Props) {
         <h2 className="display" id="github_heading">
           {labels.title}
         </h2>
-        <a href={profile_url} aria-label={labels.profile + ' @' + username}>
+        <a
+          href={profile_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={labels.profile + ' @' + username}
+        >
           @{username} <Icon name="north_east" />
         </a>
       </div>

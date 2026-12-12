@@ -47,7 +47,7 @@ export function ContactBar({ labels }: { labels: Messages['contact'] }) {
         </div>
         <nav aria-label={labels.social}>
           {contact.links.map(({ label, url }) => (
-            <a href={url} key={url}>
+            <a href={url} target="_blank" rel="noopener noreferrer" key={url}>
               {label} <Icon name="north_east" />
             </a>
           ))}
