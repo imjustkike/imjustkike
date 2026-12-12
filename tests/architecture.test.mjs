@@ -10,7 +10,10 @@ const layers = ['atoms', 'molecules', 'organisms', 'templates']
 test('source paths use snake_case', () => {
   for (const file of files) {
     const path = relative(root, join(file.parentPath, file.name))
-    if (path.startsWith('pages' + sep) && /^\[(\.\.\.)?[a-z][a-z0-9_]*\]\.astro$/.test(file.name))
+    if (
+      path.startsWith('pages' + sep) &&
+      /^\[(\.\.\.)?[a-z][a-z0-9_]*\]\.(?:astro|ts)$/.test(file.name)
+    )
       continue
     assert.match(file.name, /^[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+)*$/, path)
   }

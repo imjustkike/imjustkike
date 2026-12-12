@@ -415,3 +415,45 @@ for (const [project, scenes] of [
     }
   })
 }
+
+test('GitHub profile serves standalone artwork in both themes from the production site', () => {
+  const readme = readFileSync('README.md', 'utf8')
+  assert.equal(readFileSync('dist/readme/README.md', 'utf8'), readme)
+  assert.ok(readFileSync('dist/readme/preview.html', 'utf8').includes(readme))
+  assert.doesNotMatch(readme, /localhost|127\.0\.0\.1/)
+  const pictures = [...readme.matchAll(/<picture>(.*?)<\/picture>/gs)]
+  assert.equal(pictures.length, 10)
+  assert.ok(readme.includes('align="right"'))
+  assert.equal(readme.split('</p>')[0].match(/<br>/g)?.length, 3)
+  for (const name of ['about', 'work', 'stack', 'contact']) {
+    assert.ok(readme.includes('href="https://imjustkike.com/' + name + '/"'))
+    assert.ok(readme.includes('/readme/' + name + '-dark.svg'))
+  }
+  assert.doesNotMatch(readme, /For a <strong>RideNow/)
+  for (const [, picture] of pictures) {
+    assert.match(picture, /media="\(prefers-color-scheme: dark\)"/)
+    assert.match(picture, /alt="[^"]+"/)
+    const images = [
+      ...picture.matchAll(
+        /(?:srcset|src)="https:\/\/imjustkike\.com\/readme\/([a-z]+)-(dark|light)\.svg"/g,
+      ),
+    ]
+    assert.deepEqual(
+      images.map((image) => image[2]),
+      ['dark', 'light'],
+    )
+    assert.equal(images[0][1], images[1][1])
+    for (const [, section, theme] of images) {
+      const svg = readFileSync('dist/readme/' + section + '-' + theme + '.svg', 'utf8')
+      assert.match(svg, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/)
+      assert.match(svg, /prefers-reduced-motion:no-preference/)
+      assert.doesNotMatch(
+        svg,
+        /<script|<foreignObject|<image\b|(?:href|src)="https?:|undefined|NaN/i,
+      )
+    }
+  }
+  for (const [, path] of readme.matchAll(/href="https:\/\/imjustkike\.com(\/[^"#]*)/g)) {
+    assert.ok(readFileSync('dist' + path + 'index.html', 'utf8').includes('<main'))
+  }
+})
