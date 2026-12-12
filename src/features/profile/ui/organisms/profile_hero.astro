@@ -1,110 +1,239 @@
 ---
 import type { Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
 
 import { profile } from '../../data/profile'
-import TechnologyList from '../molecules/technology_list.astro'
+
 interface Props {
   labels: Messages['profile']
 }
 const { labels } = Astro.props
+const [first, last] = profile.name.split(' ')
 ---
 
-<section aria-labelledby="profile_title">
-  <div>
-    <strong>{labels.role}</strong>
-    <h1 id="profile_title">{profile.name}<span>.</span></h1>
-    <p>{labels.introduction}</p>
-    <TechnologyList label={labels.technologies} technologies={profile.technologies} />
+<section class="hero" aria-labelledby="name">
+  <div class="intro">
+    <p class="micro role">{labels.role}</p>
+    <h1 id="name">{first}<br />{last}<span>.</span></h1>
+    <p class="bio">{labels.introduction}</p>
+    <a class="jump" href="#work">{labels.explore}<Icon name="north_east" size={22} /></a>
   </div>
-  <svg viewBox="0 0 440 440" fill="none" aria-hidden="true">
-    <defs>
-      <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
-        <circle cx="8" cy="8" r="1.2" fill="var(--line)"></circle>
-      </pattern>
-      <linearGradient id="surface" x2="1" y2="1">
-        <stop stop-color="var(--mint)"></stop>
-        <stop offset="1" stop-color="color-mix(in srgb,var(--mint),var(--on_mint) 22%)"></stop>
-      </linearGradient>
-    </defs>
-    <circle cx="220" cy="220" r="219" fill="url(#dots)"></circle>
-    <g stroke="var(--on_mint)" stroke-width="2" stroke-linejoin="round">
-      {
-        [168, 94, 20].map((offset, index) => (
-          <g transform={`translate(0 ${offset})`}>
-            <path
-              d="M40 107v22l180 90 180-90v-22"
-              fill={
-                index === 2 ? 'var(--on_mint)' : 'color-mix(in srgb,var(--mint),var(--paper) 50%)'
-              }
-            />
-            <path
-              d="M220 197v22l180-90v-22"
-              fill={index === 2 ? 'var(--on_mint)' : 'var(--mint)'}
-            />
-            <path
-              d="M40 107 220 17l180 90-180 90Z"
-              fill={
-                index === 2 ? 'url(#surface)' : 'color-mix(in srgb,var(--mint),var(--paper) 77%)'
-              }
-            />
-            <path d="m61 128 25 12" stroke="var(--mint)" stroke-width="4" />
-          </g>
-        ))
-      }
-    </g>
-    <path
-      d="m200 93-64 10 20 32m127-16 20 32-64 10m12-74-62 80"
-      stroke="var(--on_mint)"
-      stroke-width="12"
-      stroke-linejoin="round"></path>
-  </svg>
+  <figure>
+    <div class="poster">
+      <div class="print">
+        <img
+          src="/images/kike.png"
+          width="422"
+          height="422"
+          fetchpriority="high"
+          alt={profile.name}
+        />
+      </div>
+      <svg class="orbit" viewBox="0 0 540 430" aria-hidden="true">
+        <path
+          d="M92 256C-35 365 71 414 325 297S591 69 440 118"
+          fill="none"
+          stroke="var(--mint)"
+          stroke-width="8"
+          stroke-linecap="round"></path>
+        <path
+          d="M91 263C-33 373 71 420 330 302S585 80 436 124"
+          fill="none"
+          stroke="var(--on_mint)"
+          stroke-width="2"></path>
+        <path
+          d="m454 193 8 24 24 8-24 8-8 24-8-24-24-8 24-8Z"
+          fill="var(--paper)"
+          stroke="var(--on_mint)"
+          stroke-width="2"></path>
+      </svg>
+      <div class="seal" aria-hidden="true">&lt;/&gt;</div>
+    </div>
+    <figcaption class="micro">
+      <span>+ {labels.location}</span><span>40°25′ N &nbsp; 03°42′ W</span>
+    </figcaption>
+  </figure>
 </section>
-
 <style>
-  section {
+  .hero {
     display: grid;
-    grid-template-columns: 1.35fr 1fr;
+    grid-template-columns: 1.13fr 1fr;
     align-items: center;
-    gap: 2rem;
-    padding: clamp(3rem, 8vh, 7rem) 0;
+    gap: 3%;
+    padding: clamp(3.5rem, 5.6vw, 6rem) var(--gutter) clamp(4rem, 6.6vw, 7rem);
+    overflow: clip;
   }
-  strong {
-    color: var(--accent);
-    font:
-      600 clamp(0.78rem, 1.2vw, 1rem) ui-monospace,
-      monospace;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  .role {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+  }
+  .role:before {
+    content: '';
+    width: 0.85em;
+    height: 0.85em;
+    background: var(--mint);
+    border: 1px solid var(--ink);
+    border-radius: 50%;
   }
   h1 {
-    margin: 0.2em 0;
-    font-size: clamp(3rem, 7.6vw, 6.8rem);
-    line-height: 1;
-    letter-spacing: -0.075em;
+    font-size: min(13.9vw, 13.4rem);
+    letter-spacing: -0.045em;
+    line-height: 0.88;
+    margin: 0.19em 0 0.17em -0.052em;
   }
-  span {
-    color: var(--accent);
+  h1 span {
+    color: var(--mint);
+    -webkit-text-stroke: 1.5px var(--ink);
   }
-  p {
-    margin: 0;
-    max-width: 42ch;
-    color: var(--muted);
-    font-size: clamp(1.1rem, 1.7vw, 1.45rem);
-    line-height: 1.55;
+  .bio {
+    font-size: clamp(1.1rem, 1.66vw, 1.65rem);
+    max-width: 34ch;
+    line-height: 1.32;
+    letter-spacing: -0.032em;
+    text-wrap: pretty;
   }
-  svg {
-    width: 100%;
+  .jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.8rem;
+    margin-top: 1.65rem;
+    border-radius: 4rem;
+    padding: 1rem 1.4rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
   }
-  @media (max-width: 48rem) {
-    section {
+  .jump:hover {
+    background: var(--mint);
+    color: var(--on_mint);
+    text-decoration: none;
+  }
+  .jump :global(svg) {
+    transform: rotate(135deg);
+  }
+  .jump:focus-visible {
+    outline-color: var(--ink);
+  }
+  figure {
+    margin: 0 4% 0 0;
+    transform: rotate(4deg);
+  }
+  .poster {
+    position: relative;
+    aspect-ratio: 1/1.05;
+    isolation: isolate;
+  }
+  .print {
+    position: absolute;
+    inset: 8% 0 0;
+    background: var(--mint);
+    overflow: clip;
+  }
+  img {
+    width: 127%;
+    height: auto;
+    position: absolute;
+    bottom: -31%;
+    left: -13%;
+    filter: grayscale(1) contrast(1.24);
+    transform: rotate(-4deg);
+  }
+  .print:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(var(--on_mint) 0.65px, transparent 0.9px) 0 0/3px 3px;
+    opacity: 0.29;
+  }
+  .orbit {
+    position: absolute;
+    width: 128%;
+    left: -15%;
+    top: 12%;
+    overflow: visible;
+  }
+  .seal {
+    position: absolute;
+    top: 0;
+    left: -9%;
+    width: 30%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    transform: rotate(-16deg);
+    background: var(--on_mint);
+    color: var(--mint);
+    font: bold min(3vw, 3rem) var(--mono);
+    letter-spacing: -0.1em;
+    clip-path: polygon(
+      100% 50%,
+      89.23% 57.8%,
+      96.19% 69.13%,
+      83.26% 72.22%,
+      85.36% 85.36%,
+      72.22% 83.26%,
+      69.13% 96.19%,
+      57.8% 89.23%,
+      50% 100%,
+      42.2% 89.23%,
+      30.87% 96.19%,
+      27.78% 83.26%,
+      14.64% 85.36%,
+      16.74% 72.22%,
+      3.81% 69.13%,
+      10.77% 57.8%,
+      0% 50%,
+      10.77% 42.2%,
+      3.81% 30.87%,
+      16.74% 27.78%,
+      14.64% 14.64%,
+      27.78% 16.74%,
+      30.87% 3.81%,
+      42.2% 10.77%,
+      50% 0%,
+      57.8% 10.77%,
+      69.13% 3.81%,
+      72.22% 16.74%,
+      85.36% 14.64%,
+      83.26% 27.78%,
+      96.19% 30.87%,
+      89.23% 42.2%
+    );
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.85rem;
+    font-size: clamp(0.6rem, 0.9vw, 0.84rem);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .seal {
+      transition: transform 0.5s;
+    }
+    figure:hover .seal {
+      transform: rotate(14deg);
+    }
+  }
+  @media (max-width: 45rem) {
+    .hero {
       grid-template-columns: 1fr;
+      gap: 1.6rem;
+      padding-top: 2.6rem;
     }
     h1 {
-      font-size: clamp(2.6rem, 13vw, 5rem);
+      font-size: 26.5vw;
     }
-    svg {
-      width: min(75%, 18rem);
-      justify-self: center;
+    figure {
+      width: 85%;
+      max-width: 26rem;
+      margin: auto;
+    }
+    .seal {
+      font-size: 6vw;
+    }
+    .bio {
+      max-width: 32ch;
     }
   }
 </style>

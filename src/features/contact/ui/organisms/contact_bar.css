@@ -1,36 +1,95 @@
-.contact_bar,
-.contact_bar nav,
-.email_group {
+.contact_bar {
+  background: var(--mint);
+  color: var(--on_mint);
+  padding: clamp(2rem, 4vw, 4rem) var(--gutter) 0;
+  overflow: clip;
+}
+.contact_bar :is(.closing, .links, nav, .email_group) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 1.5rem;
 }
-.contact_bar {
+.contact_bar :is(.closing, .links) {
   justify-content: space-between;
-  padding: 1.5rem 0;
-  border-top: 1px solid var(--line);
+}
+.contact_bar .closing .icon {
+  transform: rotate(-45deg);
+}
+.contact_bar h2 {
+  font-size: min(15vw, 14.4rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  margin: 0.25em 0 0.35em -0.05em;
+}
+.contact_bar h2 a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+.contact_bar h2 a:hover {
+  text-decoration: none;
+}
+.contact_bar h2 .icon {
+  width: 1.04em;
+  height: 1.04em;
+}
+.contact_bar .links {
+  border-top: 1px solid;
+  padding: 1.25rem 0;
   font-weight: 600;
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
 }
-.email_group {
-  gap: 0.5rem;
+.contact_bar .email_group {
+  gap: 0.6rem;
 }
-.email_group button {
+.contact_bar button {
   display: grid;
   place-items: center;
   background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--line);
+  color: inherit;
+  border: 1px solid;
   border-radius: 50%;
   width: 44px;
   height: 44px;
   cursor: pointer;
 }
-.email_group button:hover {
-  background: var(--mint);
-  color: var(--on_mint);
+.contact_bar button:focus-visible {
+  outline-color: var(--on_mint);
 }
-.email_group [role='status'] {
-  font-size: 0.85rem;
-  color: var(--accent);
+.contact_bar button:hover {
+  background: var(--on_mint);
+  color: var(--mint);
+}
+.contact_bar [role='status'] {
+  font-size: 0.88rem;
+}
+.contact_bar .sign_off {
+  height: min(17vw, 17rem);
+  margin: 2vw -2vw 0;
+  background: var(--on_mint);
+  mask: url('/brand/logo_dark.svg') center top / 100% auto no-repeat;
+  transform: rotate(-4deg) translateY(1.5vw);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact_bar h2 .icon {
+    transition: transform 0.28s;
+  }
+  .contact_bar h2 a:hover .icon {
+    transform: rotate(45deg);
+  }
+}
+@media (max-width: 38rem) {
+  .contact_bar .closing {
+    gap: 0.75rem;
+    font-size: 0.66rem;
+  }
+  .contact_bar h2 {
+    margin-top: 0.55em;
+    margin-bottom: 0.55em;
+  }
+  .contact_bar .links {
+    gap: 0.75rem;
+  }
 }

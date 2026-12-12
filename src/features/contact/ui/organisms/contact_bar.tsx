@@ -21,24 +21,39 @@ export function ContactBar({ labels }: { labels: Messages['contact'] }) {
   }
 
   return (
-    <footer className="contact_bar">
-      <div className="email_group">
-        <a href={`mailto:${contact.email}`}>{contact.email}</a>
-        <button type="button" onClick={copy_email} aria-label={labels.copy} title={labels.copy}>
-          <Icon name={copy_state === 'copied' ? 'check' : 'content_copy'} />
-        </button>
-        <span role="status">
-          {copy_state === 'copied' && labels.copied}
-          {copy_state === 'failed' && labels.failed}
-        </span>
+    <footer id="contact" className="contact_bar">
+      <div className="closing micro">
+        <p>{labels.prompt}</p>
+        <a href="#top">
+          {labels.back} <Icon name="north_east" />
+        </a>
       </div>
-      <nav aria-label={labels.social}>
-        {contact.links.map(({ label, url }) => (
-          <a href={url} key={url}>
-            {label} <Icon name="north_east" />
-          </a>
-        ))}
-      </nav>
+      <h2>
+        <a href={`mailto:${contact.email}`}>
+          {labels.action}
+          <Icon name="north_east" size={120} />
+        </a>
+      </h2>
+      <div className="links">
+        <div className="email_group">
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          <button type="button" onClick={copy_email} aria-label={labels.copy} title={labels.copy}>
+            <Icon name={copy_state === 'copied' ? 'check' : 'content_copy'} />
+          </button>
+          <span role="status">
+            {copy_state === 'copied' && labels.copied}
+            {copy_state === 'failed' && labels.failed}
+          </span>
+        </div>
+        <nav aria-label={labels.social}>
+          {contact.links.map(({ label, url }) => (
+            <a href={url} key={url}>
+              {label} <Icon name="north_east" />
+            </a>
+          ))}
+        </nav>
+      </div>
+      <div className="sign_off" aria-hidden="true"></div>
     </footer>
   )
 }

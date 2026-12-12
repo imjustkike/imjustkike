@@ -84,3 +84,37 @@ test('theme selection survives reload and falls back safely', () => {
   next.change('system')
   assert.equal(load().dataset.theme, undefined)
 })
+
+for (const [file, story, action] of [
+  ['index.html', 'I started with packaging.', 'Let’s talk'],
+  ['es/index.html', 'Empecé diseñando envases.', 'Hablemos'],
+]) {
+  test(`portfolio navigation, projects and footer in ${file}`, () => {
+    const html = readFileSync('dist/' + file, 'utf8')
+    for (const id of ['work', 'about', 'stack', 'contact', 'top', 'main']) {
+      assert.ok(html.includes(`href="#${id}"`), id)
+      assert.equal(html.split(` id="${id}"`).length, 2, id)
+    }
+    const navigation = file === 'index.html' ? 'Main navigation' : 'Navegación principal'
+    assert.ok(html.includes('aria-label="' + navigation + '"'))
+    for (const id of ['main', 'top']) {
+      assert.match(html, new RegExp('<[^>]+id="' + id + '"[^>]+tabindex="-1"'))
+    }
+    assert.match(html, /<img[^>]+src="\/images\/kike.png"[^>]+alt="Kike García"/)
+    assert.ok(readFileSync('dist/images/kike.png').length > 0)
+    assert.match(html, /<details\b[^>]*\bopen\b[^>]*id="ridenow"/)
+    const summaries = [...html.matchAll(/<summary\b[^>]*>(.*?)<\/summary>/gs)]
+    assert.equal(summaries.length, 3)
+    for (const name of ['RideNow', 'PM Arquitectural', 'QuikFixs']) {
+      assert.ok(summaries.some(([, summary]) => summary.includes(name)))
+    }
+    assert.ok(html.includes(story))
+    for (const technology of ['TypeScript', 'React Native', 'Cloud Functions']) {
+      assert.ok(html.includes(technology))
+    }
+    const footer = html.match(/<footer\b.*?<\/footer>/s)?.[0]
+    assert.ok(footer?.includes(action))
+    assert.ok(footer.includes('mailto:'))
+    assert.ok(footer.includes('href="#top"'))
+  })
+}

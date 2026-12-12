@@ -1,0 +1,200 @@
+---
+import type { Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+
+import { projects } from '../../data/projects'
+
+interface Props {
+  labels: Messages['work']
+}
+const { labels } = Astro.props
+---
+
+<section id="work" aria-labelledby="work_title">
+  <header>
+    <h2 class="display" id="work_title">{labels.title}</h2>
+    <span class="micro">Ride Now Taxis Inc. <br />2023 — 2026</span>
+  </header>
+  {
+    projects.map((project, index) => (
+      <details open={index === 0} id={project.id}>
+        <summary>
+          <span class="micro">0{index + 1}</span>
+          <strong>{project.name}</strong>
+          <span class="micro category">{labels[project.category]}</span>
+          <span class="toggle" aria-hidden="true" />
+        </summary>
+        <div class="case">
+          <svg
+            viewBox="0 0 320 150"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            {project.id === 'ridenow' ? (
+              <>
+                <g opacity=".23">
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <path d={`M${i * 30 - 120} 0l90 150M${i * 30 - 10} 0l-90 150`} />
+                  ))}
+                </g>
+                <path
+                  d="M37 110h56l45-75h28l44 76h22l45-75"
+                  stroke-width="9"
+                  stroke-linejoin="round"
+                />
+                <circle cx="37" cy="110" r="13" fill="var(--mint)" />
+                <circle cx="277" cy="36" r="13" fill="currentColor" />
+              </>
+            ) : project.id === 'pm' ? (
+              <>
+                {Array.from({ length: 6 }, (_, i) => (
+                  <path d={`M${40 + i * 28} 125v-60l50-40 50 40v60Z`} stroke-width="4" />
+                ))}
+              </>
+            ) : (
+              <>
+                {Array.from({ length: 9 }, (_, i) => (
+                  <ellipse
+                    cx={66 + i * 23}
+                    cy="75"
+                    rx="31"
+                    ry="62"
+                    transform={`rotate(24 ${66 + i * 23} 75)`}
+                    stroke-width="4"
+                  />
+                ))}
+              </>
+            )}
+          </svg>
+          <div>
+            <p>{labels[project.detail]}</p>
+            {project.link && (
+              <a href={project.link}>
+                {labels.visit} <Icon name="north_east" />
+              </a>
+            )}
+          </div>
+        </div>
+      </details>
+    ))
+  }
+</section>
+<style>
+  section {
+    background: var(--on_mint);
+    color: var(--mint);
+    padding: var(--space) var(--gutter);
+  }
+  header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: clamp(2rem, 4vw, 5rem);
+    gap: 1rem;
+  }
+  header span {
+    text-align: right;
+  }
+  details {
+    border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  }
+  details:last-child {
+    border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    display: grid;
+    grid-template-columns: 8% 1fr auto auto;
+    align-items: center;
+    padding: clamp(1.25rem, 2.2vw, 2.5rem) 0;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  strong {
+    font-size: clamp(1.7rem, 4.4vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .category {
+    margin-left: 1rem;
+  }
+  .toggle {
+    margin-left: 4vw;
+    width: clamp(2rem, 4vw, 4rem);
+    aspect-ratio: 1;
+    border: 1px solid;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  .toggle:before,
+  .toggle:after {
+    content: '';
+    grid-area: 1/1;
+    width: 42%;
+    height: 2px;
+    background: currentColor;
+  }
+  .toggle:after {
+    transform: rotate(90deg);
+  }
+  details[open] .toggle:after {
+    display: none;
+  }
+  summary:hover .toggle,
+  details[open] .toggle {
+    background: var(--mint);
+    color: var(--on_mint);
+  }
+  .case {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+    gap: 7%;
+    padding: 0 6% 3rem 8%;
+  }
+  .case > svg {
+    width: 100%;
+    background: var(--mint);
+    color: var(--on_mint);
+  }
+  p {
+    font-size: clamp(1.1rem, 1.5vw, 1.6rem);
+    letter-spacing: -0.02em;
+    line-height: 1.45;
+  }
+  a {
+    display: inline-block;
+    margin-top: 1.3rem;
+    font-weight: bold;
+    border-bottom: 1px solid;
+    padding-bottom: 0.25rem;
+  }
+  @media (max-width: 45rem) {
+    header {
+      align-items: start;
+      flex-direction: column;
+    }
+    header span {
+      text-align: left;
+    }
+    .category {
+      display: none;
+    }
+    summary {
+      grid-template-columns: 10% 1fr auto;
+    }
+    strong {
+      font-size: 6.7vw;
+    }
+    .case {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      padding: 0 0 2rem 10%;
+    }
+  }
+</style>

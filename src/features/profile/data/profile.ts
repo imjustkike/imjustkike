@@ -1,4 +1,8 @@
 export const profile = {
   name: 'Kike García',
-  technologies: ['React', 'TypeScript', 'Node.js', 'Google Cloud'],
+  stack: {
+    languages: ['TypeScript', 'JavaScript'],
+    interfaces: ['React', 'React Native', 'Expo', 'Tauri'],
+    services: ['Node.js', 'PostgreSQL', 'Firebase', 'Firestore', 'Cloud Functions'],
+  },
 } as const
