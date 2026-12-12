@@ -53,7 +53,7 @@ export function ContactBar({ labels }: { labels: Messages['contact'] }) {
           ))}
         </nav>
       </div>
-      <div className="sign_off" aria-hidden="true"></div>
+      <div data-motion="signature" className="sign_off" aria-hidden="true"></div>
     </footer>
   )
 }

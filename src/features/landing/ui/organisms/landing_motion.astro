@@ -1,0 +1,23 @@
+<div hidden data-landing-motion></div>
+<script>
+  if (document.querySelector('[data-landing-motion]')) {
+    const preference = matchMedia('(prefers-reduced-motion: no-preference)')
+    let stop: (() => void) | undefined
+    async function sync_motion() {
+      if (!preference.matches) {
+        stop?.()
+        stop = undefined
+        return
+      }
+      if (stop) return
+      try {
+        const { start_motion } = await import('../../lib/motion')
+        if (preference.matches && !stop) stop = start_motion()
+      } catch {
+        // All links, text and artwork work without the optional animation bundle.
+      }
+    }
+    preference.addEventListener('change', sync_motion)
+    void sync_motion()
+  }
+</script>

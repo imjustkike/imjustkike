@@ -216,3 +216,36 @@ test('both homepages and biographies reflect graphic design work', () => {
     }
   }
 })
+
+test('only landing pages opt into lazy motion and expose a localized replay control', () => {
+  for (const [base, label] of [
+    ['/', 'Replay portrait animation'],
+    ['/es/', 'Repetir animación del retrato'],
+  ]) {
+    const html = readFileSync('dist' + base + 'index.html', 'utf8')
+    const script = html.match(/<script[^>]+src="([^"]*landing_motion[^"]+\.js)"/)?.[1]
+    assert.ok(script)
+    const loader = readFileSync('dist' + script, 'utf8')
+    assert.match(loader, /prefers-reduced-motion:\s*no-preference/)
+    assert.match(loader, /import\(/)
+    assert.ok(html.includes('aria-label="' + label + '"'))
+    assert.match(
+      html,
+      /<button[^>]*hidden[^>]*aria-label="(?:Replay portrait animation|Repetir animación del retrato)"/,
+    )
+    for (const hook of ['hero', 'project', 'service', 'skills', 'signature'])
+      assert.ok(html.includes('data-motion="' + hook + '"'))
+    for (const path of [
+      'about',
+      'contact',
+      'stack',
+      'work',
+      'work/pm',
+      'work/quikfixs',
+      'work/ridenow',
+    ]) {
+      const other = readFileSync('dist' + base + path + '/index.html', 'utf8')
+      assert.ok(!other.includes('data-landing-motion') && !other.includes(script))
+    }
+  }
+})

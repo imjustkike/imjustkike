@@ -53,7 +53,7 @@ const groups = Object.keys(profile.stack) as (keyof typeof profile.stack)[]
       </h2>
       <div>
         {groups.map((key) => (
-          <div class="group">
+          <div class="group" data-motion="skills">
             <h3 class="micro">{labels[key]}</h3>
             {section && <p class="usage">{pages[key]}</p>}
             <TechnologyList technologies={profile.stack[key]} label={labels[key]} />

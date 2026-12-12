@@ -76,6 +76,7 @@ export interface Messages {
   profile: {
     role: string
     introduction: string
+    replay: string
     explore: string
     location: string
     about: string
@@ -231,6 +232,7 @@ export const messages = {
     profile: {
       role: 'Full-stack software engineer',
       introduction: 'I build web and mobile apps, from the first screen to the services behind it.',
+      replay: 'Replay portrait animation',
       explore: 'Explore my work',
       location: 'Madrid, Spain',
       about: 'I started as a graphic designer.',
@@ -390,6 +392,7 @@ export const messages = {
       role: 'Desarrollador full stack',
       introduction:
         'Creo aplicaciones web y móviles, desde la primera pantalla hasta los servicios que la hacen funcionar.',
+      replay: 'Repetir animación del retrato',
       explore: 'Ver mis proyectos',
       location: 'Madrid, España',
       about: 'Empecé como diseñador gráfico.',

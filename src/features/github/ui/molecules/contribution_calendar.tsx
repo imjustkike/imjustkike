@@ -93,69 +93,72 @@ export function ContributionCalendar({ initial, labels, locale }: Props) {
       </div>
       {calendar && (
         <>
-          <div className="calendar_scroll" ref={viewport}>
-            <div
-              className="calendar_grid"
-              style={{ gridTemplateColumns: '2.5rem repeat(' + weeks + ', minmax(0,1fr))' }}
-            >
-              {weekdays.map(({ day, label }) => (
-                <span className="weekday" key={day} style={{ gridRow: day + 2, gridColumn: 1 }}>
-                  {label}
-                </span>
-              ))}
-              {days.map(({ date }, index) => {
-                const week = Math.floor((index + offset) / 7)
-                if (!months[index]) return null
-                return (
-                  <span
-                    key={date}
-                    style={{
-                      gridRow: 1,
-                      gridColumn:
-                        Math.min(week, weeks - 2) +
-                        2 +
-                        ' / span ' +
-                        Math.min(3, Math.max(2, weeks - week)),
-                    }}
-                  >
-                    {months[index]}
+          <div className="calendar_frame" data-motion="calendar">
+            <div className="calendar_scroll" ref={viewport}>
+              <div
+                className="calendar_grid"
+                style={{ gridTemplateColumns: '2.5rem repeat(' + weeks + ', minmax(0,1fr))' }}
+              >
+                {weekdays.map(({ day, label }) => (
+                  <span className="weekday" key={day} style={{ gridRow: day + 2, gridColumn: 1 }}>
+                    {label}
                   </span>
-                )
-              })}
-              {days.map(({ date, level }, index) => (
-                <button
-                  type="button"
-                  className="day"
-                  data-active={index === current}
-                  data-level={level}
-                  key={date}
-                  aria-label={descriptions[index]}
-                  tabIndex={index === current ? 0 : -1}
-                  style={{
-                    gridColumn: 2 + Math.floor((index + offset) / 7),
-                    gridRow: 2 + ((index + offset) % 7),
-                  }}
-                  onPointerEnter={() => set_active(index)}
-                  onClick={() => set_active(index)}
-                  onFocus={() => set_active(index)}
-                  onKeyDown={(event) => {
-                    const steps: Record<string, number> = {
-                      ArrowLeft: -7,
-                      ArrowRight: 7,
-                      ArrowUp: -1,
-                      ArrowDown: 1,
-                      Home: -index,
-                      End: days.length - 1 - index,
-                    }
-                    const step = steps[event.key]
-                    if (step === undefined) return
-                    event.preventDefault()
-                    const next = Math.max(0, Math.min(days.length - 1, index + step))
-                    viewport.current?.querySelectorAll('button')[next]?.focus()
-                  }}
-                />
-              ))}
+                ))}
+                {days.map(({ date }, index) => {
+                  const week = Math.floor((index + offset) / 7)
+                  if (!months[index]) return null
+                  return (
+                    <span
+                      key={date}
+                      style={{
+                        gridRow: 1,
+                        gridColumn:
+                          Math.min(week, weeks - 2) +
+                          2 +
+                          ' / span ' +
+                          Math.min(3, Math.max(2, weeks - week)),
+                      }}
+                    >
+                      {months[index]}
+                    </span>
+                  )
+                })}
+                {days.map(({ date, level }, index) => (
+                  <button
+                    type="button"
+                    className="day"
+                    data-active={index === current}
+                    data-level={level}
+                    key={date}
+                    aria-label={descriptions[index]}
+                    tabIndex={index === current ? 0 : -1}
+                    style={{
+                      gridColumn: 2 + Math.floor((index + offset) / 7),
+                      gridRow: 2 + ((index + offset) % 7),
+                    }}
+                    onPointerEnter={() => set_active(index)}
+                    onClick={() => set_active(index)}
+                    onFocus={() => set_active(index)}
+                    onKeyDown={(event) => {
+                      const steps: Record<string, number> = {
+                        ArrowLeft: -7,
+                        ArrowRight: 7,
+                        ArrowUp: -1,
+                        ArrowDown: 1,
+                        Home: -index,
+                        End: days.length - 1 - index,
+                      }
+                      const step = steps[event.key]
+                      if (step === undefined) return
+                      event.preventDefault()
+                      const next = Math.max(0, Math.min(days.length - 1, index + step))
+                      viewport.current?.querySelectorAll('button')[next]?.focus()
+                    }}
+                  />
+                ))}
+              </div>
             </div>
+            <span className="sweep" aria-hidden="true" />
           </div>
           <div className="calendar_detail">
             <output>{descriptions[current]}</output>

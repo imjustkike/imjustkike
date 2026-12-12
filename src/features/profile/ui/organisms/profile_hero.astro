@@ -11,10 +11,14 @@ const { labels } = Astro.props
 const [first, last] = profile.name.split(' ')
 ---
 
-<section class="hero" aria-labelledby="name">
+<section data-motion="hero" class="hero" aria-labelledby="name">
   <div class="intro">
     <p class="micro role">{labels.role}</p>
-    <h1 id="name">{first}{' '}<br />{last}<span>.</span></h1>
+    <h1 id="name">
+      <span class="word">{first}</span>{' '}<br /><span class="word"
+        >{last}<span class="period">.</span></span
+      >
+    </h1>
     <p class="bio">{labels.introduction}</p>
     <a class="jump" href="#work">{labels.explore}<Icon name="north_east" size={22} /></a>
   </div>
@@ -46,8 +50,24 @@ const [first, last] = profile.name.split(' ')
           fill="var(--paper)"
           stroke="var(--on_mint)"
           stroke-width="2"></path>
+        <circle
+          data-satellite
+          cx="0"
+          cy="0"
+          r="10"
+          fill="var(--mint)"
+          stroke="var(--on_mint)"
+          stroke-width="2"
+          opacity="0"></circle>
       </svg>
-      <div class="seal" aria-hidden="true">&lt;/&gt;</div>
+      <div class="seal">
+        <span aria-hidden="true">&lt;/&gt;</span><button
+          type="button"
+          hidden
+          aria-label={labels.replay}
+          title={labels.replay}>&lt;/&gt;</button
+        >
+      </div>
     </div>
     <figcaption class="micro">
       <span>+ {labels.location}</span><span>40°25′ N &nbsp; 03°42′ W</span>
@@ -84,7 +104,7 @@ const [first, last] = profile.name.split(' ')
     line-height: 0.88;
     margin: 0.19em 0 0.17em -0.052em;
   }
-  h1 span {
+  h1 .period {
     color: var(--mint);
     -webkit-text-stroke: 1.5px var(--ink);
   }
@@ -255,7 +275,7 @@ const [first, last] = profile.name.split(' ')
     h1 br {
       display: none;
     }
-    h1 span {
+    h1 .period {
       margin-left: 0;
     }
     .role {
@@ -290,19 +310,33 @@ const [first, last] = profile.name.split(' ')
       font-size: 0.62rem;
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .intro,
-    figure {
-      animation: arrive 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-    }
-    figure {
-      animation-delay: 0.1s;
-    }
-    @keyframes arrive {
-      from {
-        opacity: 0;
-        translate: 0 1rem;
-      }
-    }
+  .word {
+    display: inline-block;
+  }
+  .seal:has(button:focus-visible) {
+    background: var(--mint);
+    color: var(--on_mint);
+  }
+  .seal button {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .seal button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -0.65em;
+    border-radius: 50%;
+  }
+  .seal:has(button:not([hidden])) > span {
+    visibility: hidden;
+  }
+  .seal button[hidden] {
+    display: none;
   }
 </style>

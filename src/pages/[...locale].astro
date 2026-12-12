@@ -3,6 +3,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 
 import { ContactBar, contact } from '@features/contact'
 import { GithubInsights, fetch_insights, fetch_calendar, username } from '@features/github'
+import { LandingMotion } from '@features/landing'
 import { Expertise, Questions, ProfileHero, ProfileStory, profile } from '@features/profile'
 import { SelectedWork, ProjectStory, projects } from '@features/work'
 import SiteLayout from '@layouts/site_layout.astro'
@@ -151,6 +152,7 @@ const structured_data = project
     {!path && <Questions labels={labels.landing} />}
   </main>
   <ContactBar client:load labels={labels.contact} />
+  {!path && <LandingMotion />}
 </SiteLayout>
 <style>
   .page_heading,
