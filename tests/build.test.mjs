@@ -102,7 +102,7 @@ for (const [file, story, action] of [
     for (const id of ['main', 'top']) {
       assert.match(html, new RegExp('<[^>]+id="' + id + '"[^>]+tabindex="-1"'))
     }
-    assert.match(html, /<img[^>]+src="\/images\/kike.png"[^>]+alt="Kike García"/)
+    assert.match(html, /<img[^>]+src="\/images\/kike.webp"[^>]+alt="Kike García"/)
     assert.ok(readFileSync('dist/images/kike.png').length > 0)
     assert.match(html, /<details\b[^>]*\bopen\b[^>]*id="ridenow"/)
     const work = html.match(/<section id="work".*?<\/section>/s)?.[0]
@@ -139,13 +139,15 @@ for (const prefix of ['/', '/es/']) {
         assert.ok(
           html
             .match(/<link [^>]*rel="alternate"[^>]*>/g)
-            ?.some((link) => link.includes('href="https://imjustkike.com' + base + suffix + '"')),
+            ?.some((link) =>
+              link.includes('href="https://www.imjustkike.com' + base + suffix + '"'),
+            ),
         )
         assert.ok(
           html.match(/<a [^>]+hreflang="[^"]+"[^>]*>/g)?.some((link) => link.includes(target)),
         )
       }
-      const site = 'https://imjustkike.com'
+      const site = 'https://www.imjustkike.com'
       for (const [link, href] of html.matchAll(/<a\s[^>]*?\bhref="([^"]*)"[^>]*>/g)) {
         const url = new URL(href, site)
         if (['http:', 'https:'].includes(url.protocol) && url.origin !== site) {
@@ -229,11 +231,15 @@ for (const prefix of ['/', '/es/']) {
 }
 
 test('search metadata and sitemap reference the same localized pages', () => {
-  const site = 'https://imjustkike.com'
+  const site = 'https://www.imjustkike.com'
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])
   assert.equal(new Set(urls).size, 16)
   assert.ok(readFileSync('dist/robots.txt', 'utf8').includes('Sitemap: ' + site + '/sitemap.xml'))
+  const titles = new Set()
+  const descriptions = new Set()
+  assert.equal(urls.length, 16)
+  assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'))
   for (const url of urls) {
     assert.equal(new URL(url).origin, site)
     const html = readFileSync('dist' + new URL(url).pathname + 'index.html', 'utf8')
@@ -242,6 +248,37 @@ test('search metadata and sitemap reference the same localized pages', () => {
     const schema = JSON.parse(
       html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1],
     )
+    const route = new URL(url).pathname.replace(/^\/es\//, '/')
+    const entry = sitemap.split('<url>').find((item) => item.startsWith('<loc>' + url + '</loc>'))
+    for (const language of ['en', 'es', 'x-default']) {
+      const target = site + (language === 'es' ? '/es' : '') + route
+      const alternate = 'rel="alternate" hreflang="' + language + '" href="' + target + '"'
+      assert.ok(entry?.includes(alternate) && html.includes(alternate))
+    }
+    assert.ok(html.includes('name="robots" content="index,follow,max-image-preview:large"'))
+    assert.ok(!html.includes('https://imjustkike.com/'))
+    assert.equal(schema.isPartOf.url, site + '/')
+    assert.equal(schema.isPartOf['@type'], 'WebSite')
+    assert.equal(schema.inLanguage, url.startsWith(site + '/es/') ? 'es' : 'en')
+    assert.ok(html.includes('<title>' + schema.name + '</title>'))
+    assert.equal(html.match(/<meta name="description"/g)?.length, 1)
+    titles.add(schema.name)
+    descriptions.add(schema.description)
+    if (route !== '/') {
+      assert.equal(schema.breadcrumb['@type'], 'BreadcrumbList')
+      const trail = schema.breadcrumb.itemListElement
+      assert.equal(trail.at(-1).item, url)
+      assert.equal(trail.length, route.startsWith('/work/') && route !== '/work/' ? 3 : 2)
+      for (const [i, step] of trail.entries()) {
+        assert.equal(step.position, i + 1)
+        assert.ok(urls.includes(step.item))
+      }
+    }
+    if (route === '/work/') {
+      assert.equal(schema.mainEntity['@type'], 'ItemList')
+      assert.equal(schema.mainEntity.itemListElement.length, 3)
+      for (const entry of schema.mainEntity.itemListElement) assert.ok(urls.includes(entry.url))
+    }
     assert.equal(schema.url, url)
     assert.ok(schema.description)
     assert.ok(readFileSync('dist' + new URL(schema.image).pathname).length)
@@ -252,6 +289,31 @@ test('search metadata and sitemap reference the same localized pages', () => {
         assert.ok(html.includes('id="' + id + '"'))
       assert.ok(html.includes('href="https://github.com/imjustkike"'))
     }
+  }
+  assert.equal(titles.size, urls.length)
+  assert.equal(descriptions.size, urls.length)
+})
+
+test('only the GitHub section hydrates, and portrait pages prioritize a compact WebP', () => {
+  const portrait = readFileSync('dist/images/kike.webp')
+  assert.equal(portrait.toString('ascii', 8, 12), 'WEBP')
+  assert.ok(portrait.length < readFileSync('dist/images/kike.png').length / 2)
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
+  for (const [, url] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
+    const path = new URL(url).pathname
+    const route = path.replace(/^\/es\//, '/')
+    const html = readFileSync('dist' + path + 'index.html', 'utf8')
+    const islands = html.match(/<astro-island\b[^>]+>/g) ?? []
+    assert.equal(islands.length, route === '/' ? 1 : 0)
+    if (route === '/') {
+      assert.ok(islands[0].includes('component-export="GithubInsights"'))
+      assert.ok(islands[0].includes('client="visible"'))
+    }
+    const has_portrait = route === '/' || route === '/about/'
+    assert.equal(html.includes('rel="preload" as="image"'), has_portrait)
+    if (has_portrait)
+      assert.match(html, /<img[^>]*src="\/images\/kike.webp"[^>]*fetchpriority="high"/)
+    if (route !== '/contact/') assert.ok(html.includes('data-copy-email='))
   }
 })
 

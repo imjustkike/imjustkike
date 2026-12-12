@@ -40,7 +40,12 @@ export const GET: APIRoute<Props> = ({ props, params, url, site }) => {
     })
   }
   // GitHub reads the committed file directly. Only the local preview rewrites its origin.
-  const content = import.meta.env.DEV && site ? source.replaceAll(site.origin, url.origin) : source
+  const content =
+    import.meta.env.DEV && site
+      ? source
+          .replaceAll(site.origin, url.origin)
+          .replaceAll(site.origin.replace('://www.', '://'), url.origin)
+      : source
   if (params.asset === 'README.md')
     return new Response(content, { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } })
   const preview = theme

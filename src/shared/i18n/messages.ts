@@ -14,6 +14,10 @@ type FixScene = 'request' | 'broadcast' | 'acceptance'
 type PmScene = 'facade' | 'team' | 'field' | 'collection'
 
 export interface Messages {
+  search: Record<
+    'work' | 'about' | 'stack' | 'contact' | 'ridenow' | 'pm' | 'quikfixs',
+    { title: string; description: string }
+  >
   landing: {
     seo: string
     services: string
@@ -206,6 +210,43 @@ export interface Messages {
 
 export const messages = {
   en: {
+    search: {
+      work: {
+        title: 'Web and mobile development projects',
+        description:
+          'Explore how I built a taxi platform, a construction CRM and an iOS marketplace for local services, from interface design to backend integration.',
+      },
+      about: {
+        title: 'From graphic design to full-stack development',
+        description:
+          'I’m Kike García, a full-stack developer in Madrid. Follow my path from graphic design in Venezuela to building and maintaining RideNow.',
+      },
+      stack: {
+        title: 'My web and mobile development stack',
+        description:
+          'See how I use TypeScript, React Native, Expo, Node.js and Firebase to build web and mobile apps, and where AI fits into my workflow.',
+      },
+      contact: {
+        title: 'Contact me about a web or mobile project',
+        description:
+          'Get in touch with Kike García, a full-stack developer in Madrid. Share your idea for an app, a website or a custom CRM.',
+      },
+      ridenow: {
+        title: 'RideNow · Taxi app in Venezuela',
+        description:
+          'How I built and maintain RideNow, from matching passengers with drivers to bank payments, Stripe, WhatsApp bookings and a custom CRM.',
+      },
+      pm: {
+        title: 'PM Arquitectural · Website, CRM and mobile app',
+        description:
+          'How I built a public website, private CRM and mobile app for PM Arquitectural Glass & Mirror to manage crews, projects and payments.',
+      },
+      quikfixs: {
+        title: 'QuikFixs · On-demand services for iOS',
+        description:
+          'Inside QuikFixs, an iOS marketplace built with Firebase that offered each request to local contractors and assigned it to the first to accept.',
+      },
+    },
     landing: {
       seo: 'Full-stack developer in Madrid building mobile apps, web platforms and cloud services with React Native, TypeScript and Firebase. Explore RideNow and my other work.',
       services: 'What I build',
@@ -638,6 +679,43 @@ export const messages = {
     },
   },
   es: {
+    search: {
+      work: {
+        title: 'Proyectos de desarrollo web y móvil',
+        description:
+          'Conoce cómo desarrollé una plataforma de taxis, un CRM para la construcción y una app de servicios para iOS, desde el diseño hasta el backend.',
+      },
+      about: {
+        title: 'Del diseño gráfico al desarrollo full stack',
+        description:
+          'Soy Kike García, desarrollador full stack en Madrid. Conoce mi trayectoria desde el diseño gráfico en Venezuela hasta el desarrollo y mantenimiento de RideNow.',
+      },
+      stack: {
+        title: 'Tecnologías para desarrollo web y móvil',
+        description:
+          'Así uso TypeScript, React Native, Expo, Node.js y Firebase en mis proyectos web y móviles y cómo integro la IA en mi trabajo diario.',
+      },
+      contact: {
+        title: 'Contacto para proyectos web y móviles',
+        description:
+          'Contacta con Kike García, desarrollador full stack en Madrid. Cuéntame qué necesitas para tu aplicación móvil, sitio web o CRM a medida.',
+      },
+      ridenow: {
+        title: 'RideNow · App de taxis en Venezuela',
+        description:
+          'Cómo desarrollé y mantengo RideNow, desde la asignación de viajes y los pagos con bancos venezolanos y Stripe hasta las reservas por WhatsApp y el CRM.',
+      },
+      pm: {
+        title: 'PM Arquitectural · Web, CRM y app móvil',
+        description:
+          'Así desarrollé la web pública, el CRM privado y la app móvil de PM Arquitectural Glass & Mirror para gestionar equipos, proyectos y cobros.',
+      },
+      quikfixs: {
+        title: 'QuikFixs · App de servicios para iOS',
+        description:
+          'Cómo funcionaba QuikFixs, una app para iOS que usaba Firebase para enviar cada solicitud a los contratistas y asignarla al primero que aceptara.',
+      },
+    },
     landing: {
       seo: 'Desarrollador full stack en Madrid. Creo aplicaciones móviles, plataformas web y servicios en la nube con React Native, TypeScript y Firebase. Conoce mis proyectos.',
       services: 'Qué desarrollo',

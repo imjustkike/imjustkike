@@ -51,15 +51,17 @@ const labels = messages[locale]
 const section = sections.find((key) => path.split('/')[0] === key)
 const project = projects.find((item) => path === 'work/' + item.id)
 const heading = project?.name ?? (section ? labels.nav[section] : labels.profile.role)
-const description = project
-  ? labels.work[project.detail]
-  : section
-    ? labels.pages[`${section}_intro`]
-    : labels.landing.seo
+const metadata = section ? labels.search[project?.id ?? section] : null
+const description = metadata?.description ?? labels.landing.seo
+const page_url = (route: string) => new URL(getRelativeLocaleUrl(locale, route), Astro.site).href
+const image = project ? '/images/work/' + project.id + '_1440.webp' : '/images/kike.png'
 const person = {
   '@type': 'Person',
   '@id': new URL('/#person', Astro.site).href,
   name: profile.name,
+  alternateName: username,
+  url: page_url(''),
+  homeLocation: { '@type': 'City', name: 'Madrid' },
   jobTitle: labels.profile.role,
   sameAs: contact.links.map((link) => link.url),
   knowsAbout: Object.values(profile.stack)
@@ -67,10 +69,17 @@ const person = {
     .map((tool) => tool.name),
   image: new URL('/images/kike.png', Astro.site).href,
 }
-const structured_data = project
+const page_data = project
   ? {
       '@type': 'WebPage',
-      mainEntity: { '@type': 'CreativeWork', name: project.name, description, creator: person },
+      mainEntity: {
+        '@type': 'CreativeWork',
+        name: project.name,
+        description,
+        creator: person,
+        url: page_url(path),
+        image: new URL(image, Astro.site).href,
+      },
     }
   : {
       '@type': !path
@@ -84,15 +93,55 @@ const structured_data = project
               : 'WebPage',
       ...(!path || section === 'about' ? { mainEntity: person } : { author: person }),
     }
+const trail = [
+  { name: profile.name, item: page_url('') },
+  ...(project ? [{ name: labels.nav.work, item: page_url('work') }] : []),
+  { name: heading, item: page_url(path) },
+]
+const structured_data = {
+  ...page_data,
+  isPartOf: {
+    '@type': 'WebSite',
+    '@id': new URL('/#website', Astro.site).href,
+    url: Astro.site?.href,
+    name: profile.name,
+    alternateName: username,
+    inLanguage: languages,
+  },
+  breadcrumb: path
+    ? {
+        '@type': 'BreadcrumbList',
+        itemListElement: trail.map((entry, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          ...entry,
+        })),
+      }
+    : undefined,
+  ...(path === 'work'
+    ? {
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: projects.map(({ name, id }, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name,
+            url: page_url('work/' + id),
+          })),
+        },
+      }
+    : {}),
+}
 ---
 
 <SiteLayout
   name={profile.name}
-  image={project ? '/images/work/' + project.id + '_1440.webp' : '/images/kike.png'}
+  image={image}
+  image_alt={project?.name ?? profile.name}
   structured_data={structured_data}
   locale={locale}
   path={path}
-  title={path ? `${heading} — ${profile.name}` : `${profile.name} — ${heading} · Madrid`}
+  title={metadata ? `${metadata.title} — ${profile.name}` : `${profile.name} — ${heading} · Madrid`}
   description={description}
 >
   <SiteHeader locale={locale} path={path} name={profile.name} />
@@ -106,7 +155,7 @@ const structured_data = project
           {section === 'work' && (
             <div class="page_heading">
               <h1 class="display">{heading}</h1>
-              <p>{description}</p>
+              <p>{labels.pages.work_intro}</p>
             </div>
           )}
           {(!section || section === 'work') && (
@@ -152,7 +201,6 @@ const structured_data = project
     {!path && <Questions labels={labels.landing} />}
   </main>
   <ContactBar
-    client:load
     labels={labels.contact}
     contact_url={section === 'contact' ? null : getRelativeLocaleUrl(locale, 'contact')}
   />

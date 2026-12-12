@@ -1,0 +1,82 @@
+---
+import type { Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+
+import { contact } from '../../data/contact'
+import './contact_bar.css'
+
+interface Props {
+  labels: Messages['contact']
+  contact_url: string | null
+}
+const { labels, contact_url } = Astro.props
+---
+
+<footer id="contact" class="contact_bar">
+  <div class="closing micro">
+    <p>
+      {contact_url ? labels.prompt : <a href={'mailto:' + contact.email}>{contact.email}</a>}
+    </p>
+    <a href="#top">
+      {labels.back}
+      <Icon name="north_east" />
+    </a>
+  </div>
+  {
+    contact_url && (
+      <>
+        <h2>
+          <a href={contact_url}>
+            {labels.action}
+            <Icon name="north_east" size={120} />
+          </a>
+        </h2>
+        <div class="links">
+          <div class="email_group">
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            <button
+              type="button"
+              hidden
+              data-copy-email={contact.email}
+              data-copied={labels.copied}
+              data-failed={labels.failed}
+              aria-label={labels.copy}
+              title={labels.copy}
+            >
+              <Icon name="content_copy" />
+              <Icon name="check" />
+            </button>
+            <span role="status" />
+          </div>
+          <nav aria-label={labels.social}>
+            {contact.links.map(({ label, url }) => (
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {label} <Icon name="north_east" />
+              </a>
+            ))}
+          </nav>
+        </div>
+      </>
+    )
+  }
+  <div data-motion="signature" class="sign_off" aria-hidden="true"></div>
+</footer>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-copy-email]')
+  const status = document.querySelector<HTMLElement>('.contact_bar [role="status"]')
+  if (button && status) {
+    button.hidden = false
+    button.addEventListener('click', async () => {
+      const { copyEmail, copied, failed } = button.dataset
+      if (!copyEmail) return
+      try {
+        await navigator.clipboard.writeText(copyEmail)
+        button.classList.add('copied')
+        status.textContent = copied ?? ''
+      } catch {
+        button.classList.remove('copied')
+        status.textContent = failed ?? ''
+      }
+    })
+  }
+</script>

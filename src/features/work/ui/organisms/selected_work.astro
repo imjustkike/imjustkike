@@ -38,7 +38,7 @@ const { labels, locale, pages, is_archive } = Astro.props
         </summary>
         <div class="panel">
           <div class="case">
-            <Cover id={project.id} />
+            <Cover id={project.id} is_featured={is_archive && index === 0} />
             <div>
               <p>{labels[project.detail]}</p>
               {is_archive && <p class="context">{pages.cases[project.id].challenge}</p>}

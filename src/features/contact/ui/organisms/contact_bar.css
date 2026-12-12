@@ -55,6 +55,11 @@
   height: 44px;
   cursor: pointer;
 }
+.contact_bar button[hidden],
+.contact_bar button:not(.copied) .icon:last-child,
+.contact_bar button.copied .icon:first-child {
+  display: none;
+}
 .contact_bar button:focus-visible {
   outline-color: var(--on_mint);
 }
