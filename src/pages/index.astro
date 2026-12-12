@@ -1,0 +1,27 @@
+---
+import SiteLayout from '@layouts/site_layout.astro'
+import { ContactBar, contact } from '@features/contact'
+import { ProfileHero, profile } from '@features/profile'
+---
+
+<SiteLayout title={`${profile.name} — ${profile.role}`} description={profile.introduction}>
+  <header>
+    <a href="/" class="signature"><img src="/favicon.svg" alt="" width="34" height="34" />imjustkike</a>
+    <a href={`mailto:${contact.email}`}>Get in touch <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <ProfileHero />
+  </main>
+  <ContactBar client:load />
+</SiteLayout>
+
+<style>
+  header, .signature { display: flex; align-items: center; gap: .6rem; }
+  header {
+    justify-content: space-between;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+  }
+  .signature { font-size: 1.25rem; letter-spacing: -.05em; }
+</style>

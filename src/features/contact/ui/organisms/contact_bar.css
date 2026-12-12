@@ -1,0 +1,35 @@
+.contact_bar,
+.contact_bar nav,
+.email_group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.contact_bar {
+  justify-content: space-between;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.email_group {
+  gap: 0.5rem;
+}
+.email_group button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.email_group button:hover {
+  background: white;
+}
+.email_group [role='status'] {
+  font-size: 0.85rem;
+  color: var(--accent);
+}

@@ -1,0 +1,5 @@
+README.md
+assets/
+dist/
+.astro/
+package-lock.json
