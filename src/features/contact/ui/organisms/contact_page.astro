@@ -1,0 +1,166 @@
+---
+import type { Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+
+import { contact } from '../../data/contact'
+import MadridPostcard from '../molecules/madrid_postcard.astro'
+import MessageEditor from '../molecules/message_editor.astro'
+
+interface Props {
+  labels: Messages
+}
+const { labels } = Astro.props
+---
+
+<section class="contact_page" aria-labelledby="contact_title">
+  <div class="intro">
+    <p class="micro">{labels.nav.contact}</p>
+    <h1 class="display" id="contact_title">
+      {labels.contact.action}<span aria-hidden="true">.</span>
+    </h1>
+    <p class="lead">{labels.pages.contact_intro}</p>
+    <div class="email">
+      <a href={'mailto:' + contact.email}>{contact.email}</a>
+      <button
+        type="button"
+        hidden
+        aria-label={labels.contact.copy}
+        title={labels.contact.copy}
+        data-copied={labels.contact.copied}
+        data-failed={labels.contact.failed}
+      >
+        <Icon name="content_copy" />
+      </button>
+    </div>
+    <p role="status"></p>
+    <nav aria-label={labels.contact.social}>
+      {
+        contact.links.map(({ label, url }) => (
+          <a target="_blank" rel="noopener noreferrer" href={url}>
+            {label}
+            <Icon name="north_east" size={18} />
+          </a>
+        ))
+      }
+    </nav>
+    <MadridPostcard location={labels.profile.location} replay={labels.editor.replay} />
+  </div>
+  <MessageEditor labels={labels.editor} />
+</section>
+<style>
+  .contact_page {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: 6%;
+    padding: clamp(2.5rem, 5vw, 5.5rem) var(--gutter);
+  }
+  .micro,
+  h1 span,
+  [role='status'] {
+    color: var(--accent);
+  }
+  h1 {
+    font-size: clamp(3rem, 7.35vw, 7.25rem);
+    margin: 0.16em 0 0.24em;
+  }
+  .lead {
+    max-width: 34ch;
+    font-size: clamp(1.2rem, 1.8vw, 1.85rem);
+    letter-spacing: -0.03em;
+    line-height: 1.32;
+    text-wrap: pretty;
+  }
+  .email,
+  nav,
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .email {
+    margin-top: 1.5rem;
+    font-size: clamp(1.07rem, 1.75vw, 1.7rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+  .email button {
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .email button:hover {
+    background: var(--mint);
+    color: var(--on_mint);
+  }
+  nav {
+    margin: 0.5rem 0 1.8rem;
+    gap: 1.5rem;
+  }
+  nav a {
+    padding: 0.5rem 0;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+  [role='status'] {
+    font-size: 0.9rem;
+  }
+  @media (max-width: 54rem) {
+    .contact_page {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      max-width: 44rem;
+      margin: auto;
+    }
+    h1 {
+      font-size: clamp(3rem, 15vw, 6rem);
+    }
+    nav {
+      margin-bottom: 1.25rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .intro > p,
+    .email,
+    nav,
+    h1 {
+      animation: appear 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    nav :global(.icon) {
+      transition: transform 0.28s;
+    }
+    nav a:hover :global(.icon) {
+      transform: translate(2px, -2px);
+    }
+  }
+  @keyframes appear {
+    from {
+      transform: translateY(0.7rem);
+      opacity: 0.45;
+    }
+  }
+</style>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('.contact_page .email button')!
+  const address = document.querySelector('.contact_page .email a')!
+  const status = document.querySelector('.contact_page .intro>[role=status]')!
+  copy.hidden = false
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address.textContent.trim())
+      status.textContent = copy.dataset.copied ?? ''
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(address)
+      const selection = window.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
+      status.textContent = copy.dataset.failed ?? ''
+    }
+  })
+</script>

@@ -1,0 +1,160 @@
+---
+interface Props {
+  location: string
+  replay: string
+}
+const { location, replay } = Astro.props
+---
+
+<div class="postcard">
+  <div class="micro">{location} <time data-madrid></time></div>
+  <svg
+    viewBox="0 0 560 244"
+    fill="none"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <defs>
+      <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"
+        ><circle cx="6" cy="6" r=".8" fill="currentColor" stroke="none"></circle></pattern
+      >
+      <pattern id="windows" width="7" height="9" patternUnits="userSpaceOnUse"
+        ><path d="M2 3h2" stroke-width="2"></path></pattern
+      >
+      <path
+        id="flight"
+        d="M-20 142C45 169 99 68 173 86S302 189 319 132C336 75 225 90 255 144S411 106 451 63"
+      ></path>
+      <mask id="trail"><use href="#flight" stroke="white" stroke-width="5" data-trace></use></mask>
+    </defs>
+    <rect width="560" height="244" fill="url(#dots)" opacity=".2" stroke="none"></rect>
+    <g stroke-width="1.5">
+      <circle cx="410" cy="163" r="52" fill="currentColor" stroke="none" opacity=".12"></circle>
+      <path
+        d="M149 151h50m-39-5c0-9 10-13 17-8 7-14 22-10 23 3q10-2 14 5h-54Zm181-84h36m-28-6q1-8 13-7c5-14 24-11 24 2q9-2 12 5Z"
+        opacity=".6"></path>
+      <path d="M212 55v14m-7-7h14m-12-5 10 10m0-10-10 10M383 105v10m-5-5h10M65 82v10m-5-5h10"
+      ></path>
+    </g>
+    <g data-city stroke-width="2">
+      <path
+        d="M0 235v-37h25v-12h14v9h46v-30h17v24h17v18h27v-36h30v15h51v-6h36v34h25v-34h18v8h24v-23h15v14h17v-6h28v28h25v-57h31v22h34v18h49v-11h31v71H0Z"
+        fill="currentColor"
+        opacity=".18"></path>
+      <g fill="var(--mint)">
+        <path
+          d="M25 242v-74l19-9 12 5v78m-12-83v81M62 243v-96l22-12 11 5v102m-11-107v107M103 242V119h25v124m-25-103h25m-25 79h25M135 242v-89l22 4v85"
+        ></path>
+        <path
+          d="M30 172v65m6-68v69m33-91v95m7-99v99m34-97v68m11-68v68m21-53v74m8-72v73"
+          stroke-width="1"></path>
+        <path d="M339 244l19-85h27l-19 85zM447 244l-19-85h-27l19 85z"></path>
+        <path d="M359 160l7 83m18-83-44 83m9-42h26m53-41-8 83m-18-83 44 83m-36-42h27"></path>
+        <path d="M454 244v-50h7v-16h7v-9h9v-10h18v10h9v9h7v16h7v50zM486 159v-24m-3 6h6"></path>
+        <path d="M174 244v-36h8v-9h9v-7h35v-8h14l10-9 11 9h15v8h36v7h9v9h7v36z"></path>
+        <path d="M174 209h154m-146-10h139m-95-7h50m-94 40v-16h13v16m112 0v-16h13v16"></path>
+        {
+          [214, 251, 288].map((x) => (
+            <path d={`M${x - 12} 244v-17a12 12 0 0 1 24 0v17`} fill="currentColor" />
+          ))
+        }
+        <path
+          d="M-4 244v-19h15v-10h19v10h28v8h47v-6h34v-12h12v10h23v19Z M328 244v-18h14v-7h19v15h38v-11h17v-8h24v11h14v18Z M518 244v-18h13v-24h14v-7h19v49Z"
+        ></path>
+      </g>
+      <path d="M463 196h47v48h-47zM468 179h36v11h-36z" fill="url(#windows)" stroke="none"></path>
+    </g>
+    <use href="#flight" mask="url(#trail)" stroke-dasharray="5 6" stroke-width="2"></use>
+    <g data-plane transform="translate(451 63) rotate(-46)">
+      <path d="M-35-20 39 0-35 22-21 1Z" fill="white" stroke-width="2.5"></path>
+      <path d="M-21 1 39 0-15 9-24 26Z" fill="currentColor" stroke-width="2"></path>
+      <path d="M-24 26-15 9-9 14Z" fill="var(--mint)" stroke-width="2"></path>
+    </g>
+  </svg>
+  <button type="button" hidden data-replay>{replay}</button>
+</div>
+<style>
+  .postcard {
+    border-radius: 1.35rem;
+    overflow: clip;
+    position: relative;
+    background: var(--mint);
+    color: var(--on_mint);
+    isolation: isolate;
+  }
+  svg {
+    display: block;
+    width: 100%;
+  }
+  .micro {
+    position: absolute;
+    top: 8%;
+    left: 4%;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  time:not(:empty) {
+    border-left: 1px solid;
+    padding-left: 0.8rem;
+  }
+  button {
+    position: absolute;
+    right: 2%;
+    top: 1%;
+    font: 600 0.75rem var(--mono);
+    color: inherit;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  @media (max-width: 36rem) {
+    .micro {
+      font-size: 0.64rem;
+      gap: 0.4rem;
+    }
+    button {
+      font-size: 0.65rem;
+      top: 0;
+    }
+  }
+</style>
+<script>
+  const clock = document.querySelector('time[data-madrid]')
+  if (clock) {
+    const time = new Intl.DateTimeFormat(document.documentElement.lang, {
+      timeZone: 'Europe/Madrid',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+    const update = () => {
+      clock.textContent = time.format(new Date())
+    }
+    update()
+    setInterval(update, 10000)
+  }
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+  let stop: (() => void) | undefined
+  async function sync() {
+    if (!motion.matches) {
+      stop?.()
+      stop = undefined
+      return
+    }
+    try {
+      const { animate_postcard } = await import('../../lib/postcard')
+      if (motion.matches && !stop) stop = animate_postcard()
+    } catch {
+      // The postcard is also rendered in its final state without GSAP.
+    }
+  }
+  motion.addEventListener('change', sync)
+  void sync()
+</script>

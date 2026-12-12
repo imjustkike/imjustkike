@@ -276,6 +276,24 @@ test('both homepages and biographies reflect graphic design work', () => {
   }
 })
 
+test('contact offers direct email, a localized draft editor and a Madrid postcard', () => {
+  for (const [prefix, open, copy, replay] of [
+    ['/', 'Open email app', 'Copy message', 'Replay'],
+    ['/es/', 'Abrir mi correo', 'Copiar mensaje', 'Repetir'],
+  ]) {
+    const html = readFileSync('dist' + prefix + 'contact/index.html', 'utf8')
+    const home = readFileSync('dist' + prefix + 'index.html', 'utf8')
+    assert.ok(home.match(/<footer.*?<\/footer>/s)?.[0].includes('href="' + prefix + 'contact/"'))
+    assert.match(html, /href="mailto:imjustkike@gmail.com"/)
+    const form = html.match(/<form [^>]*id="message_editor".*?<\/form>/s)?.[0]
+    assert.ok(form && form.includes(open) && form.includes(copy))
+    assert.equal(form.match(/type="radio"/g)?.length, 4)
+    assert.match(form, /<textarea [^>]*required[^>]*maxlength="600"/)
+    assert.doesNotMatch(form, /action="https?:/)
+    assert.ok(html.includes('data-plane') && html.includes('data-madrid') && html.includes(replay))
+  }
+})
+
 test('the stack lists local logos and localized notes for all four tool groups', () => {
   for (const prefix of ['/', '/es/']) {
     const home = readFileSync('dist' + prefix + 'index.html', 'utf8')

@@ -92,8 +92,6 @@ export interface Messages {
     interfaces: string
     services: string
     contact_intro: string
-    email: string
-    place: string
     more_about: string
     more_stack: string
     cases: Record<
@@ -178,6 +176,22 @@ export interface Messages {
       terms: Record<'paint' | 'company' | 'independent' | 'accepted' | 'closed', string>
     }
     visit: string
+  }
+  editor: {
+    title: string
+    topic: string
+    topics: readonly [readonly [string, string], ...Array<readonly [string, string]>]
+    name: string
+    optional: string
+    message: string
+    required: string
+    hint: string
+    open: string
+    opening: string
+    copy: string
+    copied: string
+    fallback: string
+    replay: string
   }
   contact: {
     action: string
@@ -325,8 +339,6 @@ export const messages = {
       services:
         'I use Cloud Functions for trip logic and Firebase for live updates. For relational data, I work with PostgreSQL.',
       contact_intro: 'Tell me what you’re building, who it’s for and where you need a hand.',
-      email: 'Email me',
-      place: 'Based in',
       more_about: 'More about me',
       more_stack: 'Explore my stack',
       cases: {
@@ -594,6 +606,27 @@ export const messages = {
       },
       visit: 'Visit RideNow',
     },
+    editor: {
+      title: 'Write me a note',
+      topic: 'What’s on your mind?',
+      topics: [
+        ['New project', 'What would you like to build? Who will use it and when do you need it?'],
+        ['Existing app', 'What does your app do today? What would you like to improve?'],
+        ['Job opportunity', 'Tell me about the team, the role and how you work.'],
+        ['Other', 'What would you like to talk about?'],
+      ],
+      name: 'Your name',
+      optional: 'Optional',
+      message: 'Message',
+      required: 'Please write a message first.',
+      hint: 'You’ll review and send this from your email app.',
+      open: 'Open email app',
+      opening: 'If your email app doesn’t open, copy the message and email me directly.',
+      copy: 'Copy message',
+      copied: 'Message copied.',
+      fallback: 'Select and copy your message here.',
+      replay: 'Replay',
+    },
     contact: {
       action: 'Let’s talk',
       prompt: 'What are you building?',
@@ -743,8 +776,6 @@ export const messages = {
       services:
         'Uso Cloud Functions para la lógica de los viajes y Firebase para las actualizaciones en tiempo real. Para datos relacionales trabajo con PostgreSQL.',
       contact_intro: 'Cuéntame qué estás construyendo, para quién y en qué necesitas ayuda.',
-      email: 'Escríbeme',
-      place: 'Trabajo desde',
       more_about: 'Más sobre mí',
       more_stack: 'Ver mis herramientas',
       cases: {
@@ -1017,6 +1048,27 @@ export const messages = {
         },
       },
       visit: 'Visitar RideNow',
+    },
+    editor: {
+      title: 'Escríbeme',
+      topic: '¿De qué hablamos?',
+      topics: [
+        ['Nuevo proyecto', '¿Qué quieres crear? ¿Quién lo va a usar y para cuándo lo necesitas?'],
+        ['App existente', '¿Qué hace tu aplicación y qué te gustaría mejorar?'],
+        ['Oferta laboral', 'Cuéntame sobre el equipo, el puesto y la forma de trabajar.'],
+        ['Otro', '¿Qué tienes en mente?'],
+      ],
+      name: 'Tu nombre',
+      optional: 'Opcional',
+      message: 'Mensaje',
+      required: 'Escribe un mensaje para continuar.',
+      hint: 'Podrás revisar y enviar el mensaje desde tu aplicación de correo.',
+      open: 'Abrir mi correo',
+      opening: 'Si no se abre tu correo, copia el mensaje y escríbeme directamente.',
+      copy: 'Copiar mensaje',
+      copied: 'Mensaje copiado.',
+      fallback: 'Selecciona y copia aquí tu mensaje.',
+      replay: 'Repetir',
     },
     contact: {
       action: 'Hablemos',

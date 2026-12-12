@@ -1,0 +1,314 @@
+---
+import type { Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+
+import { contact } from '../../data/contact'
+
+interface Props {
+  labels: Messages['editor']
+}
+const { labels } = Astro.props
+---
+
+<form
+  id="message_editor"
+  aria-labelledby="editor_title"
+  data-email={contact.email}
+  data-copied={labels.copied}
+  data-required={labels.required}
+  data-opening={labels.opening}
+>
+  <header>
+    <h2 id="editor_title">{labels.title}</h2>
+    <div class="stamp" aria-hidden="true"></div>
+  </header>
+  <fieldset>
+    <legend class="micro">{labels.topic}</legend>
+    {
+      labels.topics.map(([title, hint], i) => (
+        <label class="choice">
+          <>
+            <input type="radio" name="topic" value={title} data-hint={hint} checked={i === 0} />
+            <span>{title}</span>
+          </>
+        </label>
+      ))
+    }
+  </fieldset>
+  <label for="sender" class="micro">{labels.name}</label>
+  <input id="sender" autocomplete="name" maxlength="70" placeholder={labels.optional} />
+  <div class="row">
+    <label for="note" class="micro">{labels.message}</label><span data-count aria-hidden="true"
+      >0 / 600</span
+    >
+  </div>
+  <textarea id="note" required maxlength="600" rows="5" placeholder={labels.topics[0][1]}
+  ></textarea>
+  <p id="email_hint">{labels.hint}</p>
+  <div class="actions">
+    <button type="submit" disabled aria-describedby="email_hint"
+      >{labels.open}<Icon name="north_east" /></button
+    >
+    <button type="button" disabled data-copy-note
+      >{labels.copy}<Icon name="content_copy" size={17} /></button
+    >
+  </div>
+  <p role="status"></p>
+  <label hidden data-manual>{labels.fallback}<textarea readonly rows="4"></textarea></label>
+  <noscript><a class="text_link" href={'mailto:' + contact.email}>{contact.email}</a></noscript>
+</form>
+<style>
+  form {
+    position: relative;
+    padding: clamp(1.3rem, 3vw, 3rem);
+    border-radius: 1.55rem;
+    border: 1px solid var(--line);
+    overflow: clip;
+    background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  }
+  form::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.48rem;
+    background: repeating-linear-gradient(
+      -50deg,
+      var(--accent) 0 16px,
+      transparent 16px 27px,
+      var(--muted) 27px 43px,
+      transparent 43px 54px
+    );
+  }
+  header,
+  .row,
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+  h2 {
+    font-size: clamp(1.8rem, 3vw, 3.2rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .stamp {
+    width: 72px;
+    height: 56px;
+    flex: none;
+    background: var(--mint) url('/brand/logo_dark.svg') center/72% auto no-repeat;
+    transform: rotate(8deg);
+    mask:
+      linear-gradient(black 0 0) center/calc(100% - 8px) calc(100% - 8px) no-repeat,
+      radial-gradient(circle, black 3.8px, transparent 4px) 0 0 / 8px 8px;
+  }
+  fieldset {
+    margin: 1.7rem 0 1.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    min-width: 0;
+    border: 0;
+  }
+  legend {
+    margin-bottom: 0.75rem;
+    padding: 0;
+  }
+  .choice {
+    position: relative;
+    cursor: pointer;
+  }
+  .choice input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .choice span {
+    display: block;
+    padding: 0.68rem 0.94rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .choice:hover span {
+    border-color: var(--accent);
+  }
+  .choice input:checked + span {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .choice input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  #sender,
+  textarea {
+    display: block;
+    width: 100%;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 0.8rem;
+    padding: 0.92rem 1rem;
+    margin-top: 0.6rem;
+    font: inherit;
+    line-height: 1.4;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+  #sender::placeholder,
+  textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.85;
+  }
+  .row {
+    margin-top: 1.4rem;
+  }
+  [data-count] {
+    font: 0.8rem var(--mono);
+    color: var(--muted);
+  }
+  p,
+  [data-manual] {
+    font-size: 0.94rem;
+    line-height: 1.4;
+    color: var(--muted);
+    margin-top: 0.8rem;
+  }
+  [role='status']:empty {
+    margin: 0;
+  }
+  .actions {
+    margin-top: 1.35rem;
+    flex-wrap: wrap;
+    justify-content: start;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    cursor: pointer;
+    padding: 0.95rem 1.25rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+  }
+  button[type='submit'] {
+    background: var(--mint);
+    color: var(--on_mint);
+    border-color: transparent;
+  }
+  button:hover {
+    border-color: currentColor;
+  }
+  @media (max-width: 36rem) {
+    button {
+      width: 100%;
+    }
+    .stamp {
+      width: 56px;
+      height: 40px;
+    }
+    .choice span {
+      font-size: 0.87rem;
+      padding: 0.7rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    form {
+      animation: deliver 0.66s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    button,
+    .choice span,
+    .stamp {
+      transition:
+        background 0.25s,
+        color 0.25s,
+        border-color 0.25s,
+        transform 0.35s;
+    }
+    form:focus-within .stamp {
+      transform: rotate(-5deg);
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+  }
+  @keyframes deliver {
+    from {
+      transform: translateY(1.4rem);
+      opacity: 0.4;
+    }
+  }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#message_editor')!
+  const note = form.querySelector<HTMLTextAreaElement>('#note')!
+  const sender = form.querySelector<HTMLInputElement>('#sender')!
+  const count = form.querySelector('[data-count]')!
+  const status = form.querySelector('[role=status]')!
+  const manual = form.querySelector<HTMLElement>('[data-manual]')!
+  const copy = form.querySelector<HTMLButtonElement>('[data-copy-note]')!
+  const topic = () => form.querySelector<HTMLInputElement>('input:checked')!
+  const sync = () => {
+    count.textContent = note.value.length + ' / ' + note.maxLength
+    note.placeholder = topic().dataset.hint ?? ''
+    note.setCustomValidity('')
+    status.textContent = ''
+    manual.hidden = true
+  }
+  function draft() {
+    note.setCustomValidity(note.value.trim() ? '' : (form.dataset.required ?? ''))
+    if (!form.reportValidity()) return
+    const name = sender.value.trim()
+    return { subject: topic().value, body: note.value.trim() + (name ? '\n\n' + name : '') }
+  }
+  form.addEventListener('input', sync)
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const message = draft()
+    if (!message) return
+    const body = encodeURIComponent(message.body.replaceAll('\n', '\r\n'))
+    status.textContent = form.dataset.opening ?? ''
+    window.location.href =
+      'mailto:' +
+      form.dataset.email +
+      '?subject=' +
+      encodeURIComponent(message.subject) +
+      '&body=' +
+      body
+  })
+  copy.addEventListener('click', async () => {
+    const message = draft()
+    if (!message) return
+    const text = message.subject + '\n\n' + message.body
+    try {
+      await navigator.clipboard.writeText(text)
+      manual.hidden = true
+      status.textContent = form.dataset.copied ?? ''
+    } catch {
+      status.textContent = ''
+      manual.hidden = false
+      const fallback = manual.querySelector('textarea')!
+      fallback.value = text
+      fallback.focus()
+      fallback.select()
+    }
+  })
+  form.querySelectorAll('button').forEach((button) => (button.disabled = false))
+  sync()
+</script>

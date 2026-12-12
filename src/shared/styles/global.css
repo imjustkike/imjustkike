@@ -24,6 +24,14 @@ a {
   color: inherit;
   text-decoration: none;
 }
+/* Keep fields at least 16px before focus so iOS does not zoom in. */
+@media (max-width: 62rem), (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem) !important;
+  }
+}
 a:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;

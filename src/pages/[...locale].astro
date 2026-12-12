@@ -1,7 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
 
-import { ContactBar, contact } from '@features/contact'
+import { ContactBar, ContactPage, contact } from '@features/contact'
 import { GithubInsights, fetch_insights, fetch_calendar, username } from '@features/github'
 import { LandingMotion } from '@features/landing'
 import {
@@ -103,7 +103,7 @@ const structured_data = project
         <ProjectStory id={project.id} labels={labels.work} pages={labels.pages} locale={locale} />
       ) : (
         <>
-          {section && section !== 'about' && section !== 'stack' && (
+          {section === 'work' && (
             <div class="page_heading">
               <h1 class="display">{heading}</h1>
               <p>{description}</p>
@@ -134,18 +134,7 @@ const structured_data = project
               section={section}
             />
           )}
-          {section === 'contact' && (
-            <div class="contact_details">
-              <div>
-                <h2 class="micro">{labels.pages.email}</h2>
-                <a href={'mailto:' + contact.email}>{contact.email}</a>
-              </div>
-              <div>
-                <h2 class="micro">{labels.pages.place}</h2>
-                {labels.profile.location}
-              </div>
-            </div>
-          )}
+          {section === 'contact' && <ContactPage labels={labels} />}
         </>
       )
     }
@@ -162,12 +151,15 @@ const structured_data = project
     }
     {!path && <Questions labels={labels.landing} />}
   </main>
-  <ContactBar client:load labels={labels.contact} />
+  <ContactBar
+    client:load
+    labels={labels.contact}
+    contact_url={section === 'contact' ? null : getRelativeLocaleUrl(locale, 'contact')}
+  />
   {!path && <LandingMotion />}
 </SiteLayout>
 <style>
-  .page_heading,
-  .contact_details {
+  .page_heading {
     display: flex;
     justify-content: space-between;
     align-items: end;
@@ -175,20 +167,10 @@ const structured_data = project
     flex-wrap: wrap;
     padding: var(--space) var(--gutter);
   }
-  .page_heading p,
-  .contact_details {
+  .page_heading p {
     font-size: clamp(1.2rem, 2vw, 2rem);
     line-height: 1.35;
     letter-spacing: -0.03em;
-  }
-  .page_heading p {
     max-width: 32ch;
-  }
-  .contact_details {
-    padding-top: 0;
-  }
-  .contact_details h2 {
-    color: var(--muted);
-    margin-bottom: 0.75rem;
   }
 </style>
