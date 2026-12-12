@@ -20,6 +20,14 @@ p {
 body {
   overflow-wrap: break-word;
 }
+main {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ink) 13%, transparent) 0.8px,
+    transparent 1px
+  );
+  background-size: 21px 21px;
+}
 a {
   color: inherit;
   text-decoration: none;

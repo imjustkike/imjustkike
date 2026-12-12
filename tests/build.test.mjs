@@ -521,3 +521,22 @@ test('GitHub profile serves standalone artwork in both themes from the productio
     assert.ok(readFileSync('dist' + path + 'index.html', 'utf8').includes('<main'))
   }
 })
+
+test('portrait hero keeps its layout across browser toolbar height changes', () => {
+  const html = readFileSync('dist/index.html', 'utf8')
+  const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
+    .map(([, file]) => readFileSync('dist' + file, 'utf8'))
+    .join('\n')
+  assert.match(css, /--available:\s*calc\(100svh\s*-\s*var\(--header_size\)\)/)
+  // A portrait resize must never toggle the line break between first and last name.
+  const source = readFileSync('src/features/profile/ui/organisms/profile_hero.astro', 'utf8')
+  const rules = source
+    .split('@media ')
+    .slice(1)
+    .filter((block) => block.includes('h1 br'))
+  assert.ok(rules.length)
+  for (const rule of rules) {
+    const query = rule.split('{')[0]
+    if (query.includes('height')) assert.match(query, /orientation:\s*landscape/)
+  }
+})

@@ -1,5 +1,11 @@
 .contact_bar {
-  background: var(--mint);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--on_mint) 5%, transparent) 0 1px,
+      transparent 1px 12px
+    ),
+    var(--mint);
   color: var(--on_mint);
   padding: clamp(2rem, 4vw, 4rem) var(--gutter) 0;
   overflow: clip;

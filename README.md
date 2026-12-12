@@ -71,3 +71,5 @@
 </p>
 
 <p align="center"><a href="mailto:imjustkike@gmail.com">imjustkike@gmail.com</a><br><a href="https://linkedin.com/in/imjustkike">LinkedIn</a> &nbsp; / &nbsp; <a href="https://x.com/imjustkike">X</a> &nbsp; / &nbsp; <a href="https://instagram.com/kike.dev">Instagram</a></p>
+
+<p align="center">Wanna have a profile like this? <a href="https://readmemotion.imjustkike.com/">Try my AI skill ↗</a></p>

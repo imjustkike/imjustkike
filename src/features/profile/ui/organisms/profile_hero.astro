@@ -268,7 +268,8 @@ const [first, last] = profile.name.split(' ')
       gap: 0.5rem;
     }
   }
-  @media (max-height: 44rem) and (orientation: portrait) {
+  /* Keep the same line count when mobile browser controls collapse. */
+  @media (max-width: 22.49rem) {
     h1 {
       font-size: min(15vw, 9svh);
       line-height: 1;
@@ -286,7 +287,7 @@ const [first, last] = profile.name.split(' ')
       width: min(75%, max(7rem, calc((var(--available) - 14rem - 10svh) * 0.85)));
     }
   }
-  @media (max-height: 33rem) and (min-width: 34rem) {
+  @media (max-height: 33rem) and (min-width: 34rem) and (orientation: landscape) {
     .hero {
       padding-block: 0.5rem;
     }

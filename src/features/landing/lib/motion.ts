@@ -64,7 +64,7 @@ function animate_portrait(hero: HTMLElement, signal: AbortSignal) {
     },
     { once: true },
   )
-  if (window.scrollY < hero.offsetHeight && !location.hash) {
+  if (window.scrollY === 0 && !location.hash) {
     gsap.from(hero.querySelectorAll('.word'), {
       yPercent: 16,
       rotation: 1.5,
