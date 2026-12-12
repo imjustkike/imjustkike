@@ -1,0 +1,393 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import type { Locale, Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+
+import { profile } from '../../data/profile'
+
+interface Props {
+  heading: string
+  career: Messages['pages']['career']
+  locale: Locale
+  role: string
+}
+const { heading, career, locale, role } = Astro.props
+const stages = ['design', 'web', 'training', 'projects', 'rides'] as const
+const examples = {
+  rides: [{ id: 'ridenow', name: 'RideNow' }],
+  projects: [
+    { id: 'pm', name: 'PM Arquitectural' },
+    { id: 'quikfixs', name: 'QuikFixs' },
+  ],
+}
+---
+
+<section class="bio" aria-labelledby="about">
+  <div>
+    <p class="micro">{role}</p>
+    <h1 class="display" id="about">{heading}<span aria-hidden="true">.</span></h1>
+    <p class="intro">{career.intro}</p>
+    <a class="text_link" href="#career">{career.jump}<Icon name="north_east" size={18} /></a>
+  </div>
+  <div class="portrait" aria-hidden="true">
+    <img src="/images/kike.png" width="422" height="422" fetchpriority="high" alt="" />
+    <svg viewBox="0 0 500 416" fill="none" stroke="currentColor">
+      <path d="M25 42h450v332H25Z" stroke-dasharray="4 5" opacity=".55"></path>
+      <g fill="var(--mint)" stroke-width="2">
+        <path d="M20 37h10v10H20zM470 37h10v10h-10zM20 369h10v10H20zM470 369h10v10h-10z"></path>
+      </g>
+      <g stroke="var(--paper)" stroke-width="1.5">
+        <path d="M-5 310Q120 430 247 305T505 300" stroke-width="14" stroke="var(--on_mint)"></path>
+        <path
+          class="stroke"
+          d="M-5 310Q120 430 247 305T505 300"
+          pathLength="1"
+          stroke-width="6"
+          stroke="var(--mint)"></path>
+        <path d="M183 368 311 242" stroke="var(--mint)"></path>
+        <g fill="var(--on_mint)" stroke="var(--mint)">
+          <circle cx="183" cy="368" r="5"></circle><circle cx="311" cy="242" r="5"></circle>
+          <path d="M240 298h14v14h-14z"></path>
+        </g>
+      </g>
+      <g
+        class="cursor"
+        fill="var(--on_mint)"
+        stroke="var(--mint)"
+        stroke-width="2.5"
+        stroke-linejoin="round"
+      >
+        <path d="m254 312 12 38 7-13 13-6Z"></path>
+        <rect x="280" y="346" width="80" height="39" rx="8"></rect>
+        <path d="m307 359-8 7 8 7m17-18-8 21m17-17 8 7-8 7" fill="none"></path>
+      </g>
+    </svg>
+    <strong class="micro">{profile.name}</strong>
+  </div>
+</section>
+<section class="career" id="career" aria-labelledby="career_title">
+  <div class="index">
+    <h2 class="display" id="career_title">{career.title}</h2>
+    <nav aria-labelledby="career_title">
+      {
+        stages.map((key, i) => (
+          <a href={'#stage_' + key} class="micro">
+            <span>0{i + 1}</span>
+            {career.stages[key].label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+  <ol>
+    {
+      stages.map((key, i) => {
+        const stage = career.stages[key]
+        return (
+          <li id={'stage_' + key}>
+            <span class="marker micro" aria-hidden="true">
+              0{i + 1}
+            </span>
+            <div>
+              <p class="micro">{stage.label}</p>
+              <h3>{stage.title}</h3>
+              <p class="detail">{stage.text}</p>
+              {(key === 'projects' || key === 'rides') && (
+                <div class="examples">
+                  {examples[key].map((item) => (
+                    <a class="text_link" href={getRelativeLocaleUrl(locale, 'work/' + item.id)}>
+                      {item.name}
+                      <Icon name="north_east" size={16} />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </li>
+        )
+      })
+    }
+  </ol>
+</section>
+<style>
+  .bio,
+  .career {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 6%;
+    padding: clamp(3rem, 6vw, 6rem) var(--gutter);
+  }
+  .bio .micro,
+  h1 span {
+    color: var(--accent);
+  }
+  h1 {
+    margin: 0.16em 0 0.24em;
+  }
+  .intro {
+    font-size: clamp(1.2rem, 1.8vw, 1.85rem);
+    line-height: 1.38;
+    letter-spacing: -0.03em;
+    max-width: 38ch;
+    text-wrap: pretty;
+  }
+  .bio :global(.icon) {
+    transform: rotate(135deg);
+  }
+  .portrait {
+    position: relative;
+    overflow: clip;
+    aspect-ratio: 500/416;
+    border-radius: 1.5rem;
+    color: var(--on_mint);
+    background-color: var(--mint);
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--on_mint) 25%, transparent) 1px,
+      transparent 1.3px
+    );
+    background-size: 4% 4.808%;
+  }
+  .portrait img {
+    position: absolute;
+    height: 106%;
+    width: auto;
+    left: 1%;
+    top: 6%;
+    filter: grayscale(1) contrast(1.1);
+    mix-blend-mode: multiply;
+  }
+  .portrait svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+  .portrait strong.micro {
+    position: absolute;
+    top: 15%;
+    left: 8%;
+    color: var(--on_mint);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .career {
+    align-items: start;
+    background: var(--on_mint);
+    grid-template-columns: 40% 1fr;
+    padding-block: var(--space);
+    color: #fff;
+  }
+  .index {
+    position: sticky;
+    top: calc(var(--header_size) + 2rem);
+    color: var(--mint);
+  }
+  h2 {
+    font-size: clamp(3.2rem, 5.6vw, 6rem);
+    text-wrap: balance;
+  }
+  nav {
+    margin-top: 2rem;
+    display: grid;
+    justify-items: start;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    color: inherit;
+  }
+  nav span {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  nav span::after {
+    content: '';
+    height: 1px;
+    width: 1.35rem;
+    background: currentColor;
+  }
+  nav a[aria-current],
+  nav a:hover {
+    color: white;
+  }
+  nav a[aria-current] span::after {
+    width: 3.75rem;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li {
+    position: relative;
+    padding: 0 0 clamp(3.5rem, 7vw, 7.5rem) 4.6rem;
+    scroll-margin-top: 2rem;
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 1.3rem;
+    inset-block: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--mint) 42%, transparent);
+  }
+  .marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.65rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid var(--mint);
+    display: grid;
+    place-items: center;
+    background: var(--on_mint);
+    color: var(--mint);
+  }
+  li[data-current] .marker {
+    background: var(--mint);
+    color: var(--on_mint);
+    box-shadow: 0 0 0 0.38rem color-mix(in srgb, var(--mint) 13%, transparent);
+  }
+  li p.micro {
+    color: var(--mint);
+    padding-top: 0.75rem;
+  }
+  h3 {
+    margin: 0.38em 0;
+    font-size: clamp(2rem, 3.55vw, 3.7rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .detail {
+    font-size: clamp(1.06rem, 1.4vw, 1.35rem);
+    letter-spacing: -0.015em;
+    line-height: 1.52;
+    color: color-mix(in srgb, white 84%, var(--mint));
+    max-width: 48ch;
+  }
+  .examples {
+    display: flex;
+    gap: 0 1.5rem;
+    flex-wrap: wrap;
+  }
+  .examples a {
+    color: var(--mint);
+  }
+  .examples a:hover {
+    color: white;
+  }
+  @media (max-width: 50rem) {
+    .bio,
+    .career {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+    .portrait {
+      width: min(100%, 30rem);
+      justify-self: center;
+    }
+    .index {
+      position: static;
+    }
+    nav {
+      display: none;
+    }
+    li {
+      padding-left: 3.65rem;
+    }
+    h3 {
+      font-size: clamp(1.65rem, 6.6vw, 2.6rem);
+    }
+  }
+  @media (max-height: 36rem) {
+    .index {
+      position: static;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .portrait img {
+      animation: rise 0.75s ease-out;
+    }
+    .stroke {
+      stroke-dasharray: 1;
+      animation: draw 1.25s 0.12s ease-in-out backwards;
+    }
+    .cursor {
+      animation: place 1s 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    nav span::after {
+      transition: width 0.32s ease;
+    }
+    .marker {
+      transition:
+        color 0.35s,
+        background-color 0.35s,
+        box-shadow 0.35s;
+    }
+    li[data-seen] > div {
+      animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0.25;
+      transform: translateY(1.25rem);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes place {
+    from {
+      opacity: 0;
+      transform: translate(115px, -96px);
+    }
+  }
+</style>
+<script>
+  const items = document.querySelectorAll<HTMLElement>('#career li')
+  const links = document.querySelectorAll<HTMLAnchorElement>('#career nav a')
+  let highlight: IntersectionObserver | undefined
+  function track_stage() {
+    highlight?.disconnect()
+    const offset = Math.min(320, Math.round(window.innerHeight * 0.35))
+    highlight = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          items.forEach((item, i) => {
+            const current = item === entry.target
+            item.toggleAttribute('data-current', current)
+            if (current) links[i]?.setAttribute('aria-current', 'location')
+            else links[i]?.removeAttribute('aria-current')
+          })
+        }
+      },
+      { root: document, rootMargin: `-${offset}px 0px -${window.innerHeight - offset - 1}px 0px` },
+    )
+    items.forEach((item) => highlight?.observe(item))
+  }
+  track_stage()
+  window.addEventListener('resize', track_stage)
+  const reveal = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.setAttribute('data-seen', '')
+      reveal.unobserve(entry.target)
+    }
+  })
+  items.forEach((item) => {
+    reveal.observe(item)
+  })
+</script>

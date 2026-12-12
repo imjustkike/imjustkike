@@ -53,6 +53,19 @@ export interface Messages {
     approach: string
     screens: string
     about_intro: string
+    career: {
+      title: string
+      intro: string
+      jump: string
+      stages: Record<
+        'design' | 'web' | 'training' | 'projects' | 'rides',
+        {
+          label: string
+          title: string
+          text: string
+        }
+      >
+    }
     focus: string
     about_detail: string
     stack_intro: string
@@ -228,6 +241,39 @@ export const messages = {
       approach: 'How I tackled it',
       screens: 'Product screens',
       about_intro: 'From graphic design in Venezuela to software in Madrid.',
+      career: {
+        title: 'My path',
+        intro:
+          'I’m Kike García. Before I wrote code, I designed visual identities for businesses in Venezuela. Today I build web and mobile apps from Madrid, from the first screen to the services behind it.',
+        jump: 'Explore my path',
+        stages: {
+          design: {
+            label: 'Venezuela',
+            title: 'I started as a graphic designer.',
+            text: 'I designed social media graphics, brand identities and packaging for businesses. What catches someone’s eye as they walk past a shelf or scroll through a feed? That question taught me what to emphasize and what to leave out.',
+          },
+          web: {
+            label: 'Freelance',
+            title: 'Web developer',
+            text: 'Building websites for clients made me think beyond a single layout. What happens when a headline wraps, someone opens the page on a phone or a form fails to send? I could answer those questions in code.',
+          },
+          training: {
+            label: 'SoyHenry',
+            title: 'Full-stack training',
+            text: 'At SoyHenry I learned to follow a user action through an entire application, from a click in the browser to a request on the server and a record in the database.',
+          },
+          projects: {
+            label: 'PM · QuikFixs',
+            title: 'Web and mobile products',
+            text: 'For PM Arquitectural I connected the office and the job site through a CRM and a private app. For QuikFixs, a project now on hold, I built the flow that assigned each job to the first contractor to accept it.',
+          },
+          rides: {
+            label: '2023–present · RideNow',
+            title: 'Full-stack developer',
+            text: 'I joined Ride Now Taxis in 2023 and built the mobile app, website, CRM and Cloud Functions myself. One of the biggest challenges was offering a ride to several drivers while making sure only one could accept it. RideNow is still in service. I maintain it from Madrid and continue to develop new features.',
+          },
+        },
+      },
       focus: 'What I look for',
       about_detail:
         'I start with the decision a person needs to make. For a driver, that might mean comparing the distance to the pickup with the length of the trip. I put those details together so the driver can weigh both at a glance.',
@@ -587,6 +633,39 @@ export const messages = {
       approach: 'Cómo lo abordé',
       screens: 'Pantallas del producto',
       about_intro: 'Del diseño gráfico en Venezuela al desarrollo de software en Madrid.',
+      career: {
+        title: 'Mi trayectoria',
+        intro:
+          'Soy Kike García. Antes de escribir código, diseñaba identidades visuales para empresas en Venezuela. Hoy, desde Madrid, desarrollo aplicaciones web y móviles, desde la primera pantalla hasta los servicios que la hacen funcionar.',
+        jump: 'Recorrer mi trayectoria',
+        stages: {
+          design: {
+            label: 'Venezuela',
+            title: 'Empecé como diseñador gráfico.',
+            text: 'Trabajé para empresas creando piezas para redes sociales, identidades corporativas y packaging. Me interesaba qué veía primero alguien al pasar frente a un estante o al deslizar el dedo por una publicación. Así aprendí a decidir qué destacar y qué quitar.',
+          },
+          web: {
+            label: 'Freelance',
+            title: 'Desarrollador web',
+            text: 'Al crear sitios web para clientes empecé a pensar en lo que pasaba después de entregar un diseño. ¿Qué ocurre si el título ocupa dos líneas, si alguien entra desde el móvil o si falla un formulario? Programar me permitió resolverlo yo mismo.',
+          },
+          training: {
+            label: 'SoyHenry',
+            title: 'Formación full stack',
+            text: 'En SoyHenry aprendí a seguir el recorrido de una acción de principio a fin, desde un clic en el navegador hasta la petición al servidor y el registro en la base de datos.',
+          },
+          projects: {
+            label: 'PM · QuikFixs',
+            title: 'Productos web y móviles',
+            text: 'Para PM Arquitectural conecté la oficina y la obra mediante un CRM y una app privada. En QuikFixs, un proyecto ahora en pausa, desarrollé el flujo que asignaba cada servicio al primer contratista que lo aceptara.',
+          },
+          rides: {
+            label: '2023–actualidad · RideNow',
+            title: 'Programador full stack',
+            text: 'En 2023 me incorporé a Ride Now Taxis. Desarrollé por mi cuenta la app móvil, la web, el CRM y las Cloud Functions. Uno de los mayores retos fue ofrecer el mismo viaje a varios conductores y conseguir que solo uno pudiera aceptarlo. RideNow sigue en funcionamiento y desde Madrid me encargo de su mantenimiento y del desarrollo de nuevas funcionalidades.',
+          },
+        },
+      },
       focus: 'En qué me fijo',
       about_detail:
         'Empiezo por la decisión que tiene que tomar la persona. Un conductor, por ejemplo, compara la distancia hasta el pasajero con la del viaje. Por eso reúno esos dos datos para que pueda decidir de un vistazo.',

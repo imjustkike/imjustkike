@@ -94,7 +94,7 @@ const structured_data = project
         <ProjectStory id={project.id} labels={labels.work} pages={labels.pages} locale={locale} />
       ) : (
         <>
-          {section && (
+          {section && section !== 'about' && (
             <div class="page_heading">
               <h1 class="display">{heading}</h1>
               <p>{description}</p>
@@ -117,6 +117,7 @@ const structured_data = project
           )}
           {(!section || section === 'about' || section === 'stack') && (
             <ProfileStory
+              heading={heading}
               labels={labels.profile}
               pages={labels.pages}
               locale={locale}

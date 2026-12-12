@@ -4,44 +4,60 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import type { Messages, Locale } from '@shared/i18n/messages'
 
 import { profile } from '../../data/profile'
+import Career from '../molecules/career.astro'
 import TechnologyList from '../molecules/technology_list.astro'
 
 interface Props {
+  heading: string
   labels: Messages['profile']
   pages: Messages['pages']
   locale: Locale
   section: 'stack' | 'about' | undefined
 }
-const { labels, pages, section, locale } = Astro.props
+const { heading, labels, pages, section, locale } = Astro.props
 const groups = Object.keys(profile.stack) as (keyof typeof profile.stack)[]
 ---
 
 {
-  section !== 'stack' && (
+  !section && (
     <section id="about">
-      <h2 class="display">{labels.about}</h2>
+      <h2 class="display">
+        {labels.about}
+        <svg viewBox="0 0 310 54" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M6 38 94 6M210 48l94-32" opacity=".65" />
+          <path class="curve" d="M6 38C94 6 210 48 304 16" stroke-width="4" pathLength="1" />
+          <g fill="var(--paper)" stroke-width="2">
+            <>
+              <path d="M1 33h10v10H1zM299 11h10v10h-10z" />
+              <circle cx="94" cy="6" r="4" />
+              <circle cx="210" cy="48" r="4" />
+            </>
+          </g>
+        </svg>
+      </h2>
       <div>
         <p>{labels.story}</p>
-        {!section && (
-          <a class="text_link" href={getRelativeLocaleUrl(locale, 'about')}>
-            {pages.more_about}
-          </a>
-        )}
+        <a class="text_link" href={getRelativeLocaleUrl(locale, 'about')}>
+          {pages.more_about}
+        </a>
       </div>
     </section>
   )
 }
 {
   section === 'about' && (
-    <section>
-      <h2 class="display">{pages.focus}</h2>
-      <div>
-        <p>{pages.about_detail}</p>
-        <a class="text_link" href={getRelativeLocaleUrl(locale, 'stack')}>
-          {pages.more_stack}
-        </a>
-      </div>
-    </section>
+    <>
+      <Career heading={heading} career={pages.career} locale={locale} role={labels.role} />
+      <section>
+        <h2 class="display">{pages.focus}</h2>
+        <div>
+          <p>{pages.about_detail}</p>
+          <a class="text_link" href={getRelativeLocaleUrl(locale, 'stack')}>
+            {pages.more_stack}
+          </a>
+        </div>
+      </section>
+    </>
   )
 }
 {
@@ -91,6 +107,27 @@ const groups = Object.keys(profile.stack) as (keyof typeof profile.stack)[]
   #about h2 {
     font-size: clamp(2.9rem, 6.6vw, 6.6rem);
     overflow-wrap: normal;
+  }
+  #about svg {
+    display: block;
+    width: 55%;
+    margin-top: 0.15em;
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .curve {
+        stroke-dasharray: 1;
+        animation: sketch linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
+    }
+  }
+  @keyframes sketch {
+    from {
+      stroke-dashoffset: 1;
+    }
   }
   p {
     font-size: clamp(1.25rem, 1.9vw, 2rem);

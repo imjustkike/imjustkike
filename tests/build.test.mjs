@@ -276,6 +276,29 @@ test('both homepages and biographies reflect graphic design work', () => {
   }
 })
 
+test('career milestones and project links follow the selected language', () => {
+  for (const prefix of ['/', '/es/']) {
+    const html = readFileSync('dist' + prefix + 'about/index.html', 'utf8')
+    const timeline = html.match(/<section [^>]*id="career".*?<\/section>/s)?.[0]
+    assert.ok(timeline)
+    const stages = ['design', 'web', 'training', 'projects', 'rides']
+    assert.deepEqual(
+      [...timeline.matchAll(/<li id="stage_(\w+)"/g)].map((match) => match[1]),
+      stages,
+    )
+    for (const id of stages) assert.ok(timeline.includes('href="#stage_' + id + '"'))
+    for (const id of ['ridenow', 'pm', 'quikfixs'])
+      assert.ok(timeline.includes('href="' + prefix + 'work/' + id + '/"'))
+    const current = timeline.slice(timeline.indexOf('id="stage_rides"'))
+    assert.ok(
+      current.includes(prefix === '/' ? '2023–present · RideNow' : '2023–actualidad · RideNow'),
+    )
+    assert.ok(current.includes(prefix === '/' ? 'I maintain it' : 'me encargo de su mantenimiento'))
+    assert.ok(current.includes('href="' + prefix + 'work/ridenow/"'))
+    assert.ok(timeline.includes(prefix === '/' ? 'Full-stack developer' : 'Programador full stack'))
+  }
+})
+
 test('only landing pages opt into lazy motion and expose a localized replay control', () => {
   for (const [base, label] of [
     ['/', 'Replay portrait animation'],
