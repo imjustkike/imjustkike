@@ -1,0 +1,29 @@
+---
+import type { ProjectId } from '../../data/projects'
+interface Props {
+  id: ProjectId
+  is_featured?: boolean
+}
+const { id, is_featured = false } = Astro.props
+const base = '/images/work/' + id
+---
+
+<img
+  src={base + '_1440.webp'}
+  srcset={base + '_640.webp 640w, ' + base + '_1440.webp 1440w'}
+  sizes="(max-width: 720px) 90vw, 46vw"
+  width="1440"
+  height="960"
+  loading={is_featured ? 'eager' : 'lazy'}
+  alt=""
+/>
+<style>
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3/2;
+    object-fit: cover;
+    border-radius: 1rem;
+  }
+</style>

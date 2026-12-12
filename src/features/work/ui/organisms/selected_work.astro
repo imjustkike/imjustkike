@@ -1,80 +1,51 @@
 ---
-import type { Messages } from '@shared/i18n/messages'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import type { Messages, Locale } from '@shared/i18n/messages'
 import { Icon } from '@shared/ui/atoms/icon'
 
 import { projects } from '../../data/projects'
+import Cover from '../molecules/cover.astro'
 
 interface Props {
   labels: Messages['work']
+  locale: Locale
+  pages: Messages['pages']
+  is_archive: boolean
 }
-const { labels } = Astro.props
+const { labels, locale, pages, is_archive } = Astro.props
 ---
 
 <section id="work" aria-labelledby="work_title">
   <header>
     <h2 class="display" id="work_title">{labels.title}</h2>
-    <span class="micro">Ride Now Taxis Inc. <br />2023 — 2026</span>
+    {
+      !is_archive && (
+        <a class="micro" href={getRelativeLocaleUrl(locale, 'work')}>
+          {pages.all} <Icon name="north_east" />
+        </a>
+      )
+    }
   </header>
   {
     projects.map((project, index) => (
-      <details open={index === 0} id={project.id}>
+      <details open={is_archive || index === 0} id={project.id}>
         <summary>
           <span class="micro">0{index + 1}</span>
           <strong>{project.name}</strong>
           <span class="micro category">{labels[project.category]}</span>
           <span class="toggle" aria-hidden="true" />
         </summary>
-        <div class="case">
-          <svg
-            viewBox="0 0 320 150"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            {project.id === 'ridenow' ? (
-              <>
-                <g opacity=".23">
-                  {Array.from({ length: 16 }, (_, i) => (
-                    <path d={`M${i * 30 - 120} 0l90 150M${i * 30 - 10} 0l-90 150`} />
-                  ))}
-                </g>
-                <path
-                  d="M37 110h56l45-75h28l44 76h22l45-75"
-                  stroke-width="9"
-                  stroke-linejoin="round"
-                />
-                <circle cx="37" cy="110" r="13" fill="var(--mint)" />
-                <circle cx="277" cy="36" r="13" fill="currentColor" />
-              </>
-            ) : project.id === 'pm' ? (
-              <>
-                {Array.from({ length: 6 }, (_, i) => (
-                  <path d={`M${40 + i * 28} 125v-60l50-40 50 40v60Z`} stroke-width="4" />
-                ))}
-              </>
-            ) : (
-              <>
-                {Array.from({ length: 9 }, (_, i) => (
-                  <ellipse
-                    cx={66 + i * 23}
-                    cy="75"
-                    rx="31"
-                    ry="62"
-                    transform={`rotate(24 ${66 + i * 23} 75)`}
-                    stroke-width="4"
-                  />
-                ))}
-              </>
-            )}
-          </svg>
-          <div>
-            <p>{labels[project.detail]}</p>
-            {project.link && (
-              <a href={project.link}>
-                {labels.visit} <Icon name="north_east" />
+        <div class="panel">
+          <div class="case">
+            <Cover id={project.id} />
+            <div>
+              <p>{labels[project.detail]}</p>
+              {is_archive && <p class="context">{pages.cases[project.id].challenge}</p>}
+              <a href={getRelativeLocaleUrl(locale, 'work/' + project.id)}>
+                {pages.read} <span class="micro">{project.name}</span> <Icon name="north_east" />
               </a>
-            )}
+            </div>
           </div>
         </div>
       </details>
@@ -94,7 +65,7 @@ const { labels } = Astro.props
     margin-bottom: clamp(2rem, 4vw, 5rem);
     gap: 1rem;
   }
-  header span {
+  header a {
     text-align: right;
   }
   details {
@@ -157,11 +128,7 @@ const { labels } = Astro.props
     gap: 7%;
     padding: 0 6% 3rem 8%;
   }
-  .case > svg {
-    width: 100%;
-    background: var(--mint);
-    color: var(--on_mint);
-  }
+
   p {
     font-size: clamp(1.1rem, 1.5vw, 1.6rem);
     letter-spacing: -0.02em;
@@ -174,12 +141,52 @@ const { labels } = Astro.props
     border-bottom: 1px solid;
     padding-bottom: 0.25rem;
   }
+
+  .context {
+    margin-top: 1em;
+    opacity: 0.85;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .toggle,
+    .toggle:after {
+      transition:
+        transform 0.35s ease,
+        background-color 0.3s,
+        color 0.3s;
+    }
+    details[open] .toggle:after {
+      display: block;
+      transform: rotate(0deg);
+    }
+    summary:hover .toggle {
+      transform: scale(1.08);
+    }
+    @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+      .panel {
+        min-height: 0;
+      }
+      details::details-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        overflow: clip;
+        opacity: 0;
+        transition:
+          grid-template-rows 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.32s,
+          content-visibility 0.48s allow-discrete;
+      }
+      details[open]::details-content {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+    }
+  }
   @media (max-width: 45rem) {
     header {
       align-items: start;
       flex-direction: column;
     }
-    header span {
+    header a {
       text-align: left;
     }
     .category {

@@ -92,7 +92,9 @@ for (const [file, story, action] of [
   test(`portfolio navigation, projects and footer in ${file}`, () => {
     const html = readFileSync('dist/' + file, 'utf8')
     for (const id of ['work', 'about', 'stack', 'contact', 'top', 'main']) {
-      assert.ok(html.includes(`href="#${id}"`), id)
+      const prefix = file.startsWith('es/') ? '/es/' : '/'
+      const href = ['main', 'top', 'work'].includes(id) ? '#' + id : prefix + id + '/'
+      assert.ok(html.includes(`href="${href}"`), href)
       assert.equal(html.split(` id="${id}"`).length, 2, id)
     }
     const navigation = file === 'index.html' ? 'Main navigation' : 'Navegación principal'
@@ -117,4 +119,48 @@ for (const [file, story, action] of [
     assert.ok(footer.includes('mailto:'))
     assert.ok(footer.includes('href="#top"'))
   })
+}
+
+for (const prefix of ['/', '/es/']) {
+  const sections = ['work', 'about', 'stack', 'contact']
+  const projects = ['ridenow', 'pm', 'quikfixs']
+  for (const path of ['', ...sections, ...projects.map((id) => 'work/' + id)]) {
+    const suffix = path ? path + '/' : ''
+    test('navigation and localized content for ' + prefix + suffix, () => {
+      const html = readFileSync('dist' + prefix + suffix + 'index.html', 'utf8')
+      assert.equal(html.match(/<h1\b/g)?.length, 1)
+      assert.equal(html.match(/<title>/g)?.length, 1)
+      assert.ok(html.includes('<html lang="' + (prefix === '/' ? 'en' : 'es') + '">'))
+      for (const route of sections) assert.ok(html.includes('href="' + prefix + route + '/"'))
+      for (const base of ['/', '/es/']) {
+        const target = 'href="' + base + suffix + '"'
+        assert.ok(
+          html.match(/<link [^>]*rel="alternate"[^>]*>/g)?.some((link) => link.includes(target)),
+        )
+        assert.ok(
+          html.match(/<a [^>]+hreflang="[^"]+"[^>]*>/g)?.some((link) => link.includes(target)),
+        )
+      }
+      for (const [, target, anchor] of html.matchAll(/href="(\/[^"]*\/|\/)"|href="(#[^"]+)"/g)) {
+        if (anchor) assert.ok(html.includes(' id="' + anchor.slice(1) + '"'))
+        if (target)
+          assert.ok(readFileSync('dist' + target + 'index.html', 'utf8').includes('<main'))
+      }
+      if (!path || path === 'work') {
+        for (const id of projects) assert.ok(html.includes('href="' + prefix + 'work/' + id + '/"'))
+        assert.equal(html.match(/<details\b[^>]*\bopen\b/g)?.length, path ? 3 : 1)
+      }
+      if (path.startsWith('work/')) {
+        const id = path.split('/')[1]
+        assert.ok(html.includes(prefix === '/' ? 'The challenge' : 'El reto'))
+        assert.ok(html.includes(prefix === '/' ? 'How I tackled it' : 'Cómo lo abordé'))
+        assert.ok(!html.includes('<h2>' + (prefix === '/' ? 'Results' : 'Resultados') + '</h2>'))
+        for (const size of [640, 1440]) {
+          const asset = '/images/work/' + id + '_' + size + '.webp'
+          assert.ok(html.includes(asset))
+          assert.equal(readFileSync('dist' + asset).toString('ascii', 8, 12), 'WEBP')
+        }
+      }
+    })
+  }
 }

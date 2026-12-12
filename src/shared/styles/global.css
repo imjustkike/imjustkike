@@ -56,3 +56,74 @@ a:hover {
     scroll-behavior: smooth;
   }
 }
+:root {
+  --header_size: clamp(4.5rem, 10svh, 6rem);
+  scrollbar-color: var(--accent) var(--paper);
+  scrollbar-width: thin;
+}
+@media (max-width: 50rem) {
+  :root {
+    --header_size: 6.25rem;
+  }
+}
+@media (max-height: 30rem) and (min-width: 34rem) {
+  :root {
+    --header_size: 3.25rem;
+  }
+}
+.text_link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-bottom: 1px solid;
+  padding-block: 0.5rem;
+  margin-top: 1.25rem;
+  font-weight: 600;
+}
+.text_link:hover {
+  text-decoration: none;
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.24s;
+  }
+  a,
+  button,
+  select {
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      box-shadow 0.25s,
+      translate 0.25s;
+  }
+  .text_link:hover {
+    translate: 0 -0.15rem;
+  }
+  @supports (animation-timeline: scroll()) {
+    body:before {
+      content: '';
+      position: fixed;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--accent);
+      z-index: 20;
+      transform-origin: left;
+      pointer-events: none;
+      animation: read_progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes read_progress {
+      from {
+        scale: 0 1;
+      }
+      to {
+        scale: 1 1;
+      }
+    }
+  }
+}

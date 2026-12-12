@@ -3,7 +3,6 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 
 import { languages, locales, messages, type Locale } from '@shared/i18n/messages'
 import { themes } from '@shared/themes/registry'
-import { Icon } from '../atoms/icon'
 
 interface Props {
   locale: Locale
@@ -29,7 +28,7 @@ const labels = messages[locale]
   }
 </nav>
 <label hidden id="theme_control">
-  <Icon name="palette" />
+  <span aria-hidden="true"></span>
   <select id="theme_picker" aria-label={labels.theme}>
     <option value="system">{labels.themes.system}</option>
     {
@@ -60,55 +59,123 @@ const labels = messages[locale]
 </script>
 
 <style>
-  nav,
-  label:not([hidden]) {
+  nav {
     display: flex;
     align-items: center;
-  }
-  nav,
-  label {
-    border: 1px solid var(--line);
-    border-radius: 2rem;
-  }
-  nav {
-    padding: 2px;
+    margin-right: 0.65rem;
+    font: 600 0.85rem var(--mono);
   }
   a {
     display: grid;
     place-items: center;
-    border-radius: 50%;
-    width: 38px;
-    height: 38px;
-    font: 600 0.8rem system-ui;
+    position: relative;
+    width: 2.4rem;
+    height: 2.75rem;
+    color: var(--muted);
+  }
+  a + a:before {
+    content: '/';
+    position: absolute;
+    left: -0.25rem;
+    color: var(--muted);
+    font-weight: 400;
   }
   a[aria-current] {
-    background: var(--mint);
-    color: var(--on_mint);
+    color: var(--ink);
   }
-  a:focus-visible {
-    outline-color: var(--ink);
+  a:after {
+    content: '';
+    position: absolute;
+    bottom: 0.28rem;
+    width: 1.15rem;
+    height: 3px;
+    background: var(--accent);
+    scale: 0 1;
+  }
+  a[aria-current]:after,
+  a:hover:after {
+    scale: 1;
+  }
+  a:hover {
+    text-decoration: none;
   }
   label {
     position: relative;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 0.7rem;
   }
-  label :global(.icon) {
+  label:not([hidden]) {
+    display: flex;
+    align-items: center;
+  }
+  label:after {
+    content: '';
     position: absolute;
-    left: 0.7rem;
+    right: 1.08rem;
+    top: 44%;
+    width: 0.38rem;
+    height: 0.38rem;
+    border: solid currentColor;
+    border-width: 0 1.8px 1.8px 0;
+    transform: translateY(-50%) rotate(45deg);
     pointer-events: none;
   }
+  span {
+    pointer-events: none;
+    position: absolute;
+    left: 0.88rem;
+    width: 1.06rem;
+    height: 1.06rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    background: linear-gradient(120deg, var(--mint) 50%, var(--on_mint) 50%);
+  }
   select {
+    appearance: none;
+    cursor: pointer;
     background: transparent;
     color: inherit;
-    font: inherit;
-    font-size: 0.9rem;
-    cursor: pointer;
-    padding: 0 0.4rem 0 2.25rem;
-    height: 42px;
-    border: 0;
-    border-radius: 2rem;
+    font: 600 0.88rem/1 system-ui;
+    padding: 0 2.2rem 0 2.55rem;
+    border: none;
+    border-radius: inherit;
+    height: 2.75rem;
+  }
+  select:focus-visible {
+    outline-color: var(--accent);
   }
   option {
     color: var(--ink);
     background: var(--paper);
+  }
+  @media (max-width: 25rem), (max-width: 42rem) and (orientation: landscape) {
+    nav {
+      margin-right: 0;
+    }
+    a {
+      width: 2rem;
+    }
+    select {
+      padding-inline: 2rem 1.65rem;
+      font-size: 0.8rem;
+    }
+    span {
+      left: 0.55rem;
+    }
+    label:after {
+      right: 0.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    span,
+    a:after {
+      transition:
+        scale 0.25s,
+        rotate 0.4s;
+    }
+    label:hover span {
+      rotate: 180deg;
+    }
   }
 </style>

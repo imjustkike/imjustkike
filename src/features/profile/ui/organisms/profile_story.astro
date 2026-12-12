@@ -1,34 +1,82 @@
 ---
-import type { Messages } from '@shared/i18n/messages'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import type { Messages, Locale } from '@shared/i18n/messages'
 
 import { profile } from '../../data/profile'
 import TechnologyList from '../molecules/technology_list.astro'
 
 interface Props {
   labels: Messages['profile']
+  pages: Messages['pages']
+  locale: Locale
+  section: 'stack' | 'about' | undefined
 }
-const { labels } = Astro.props
+const { labels, pages, section, locale } = Astro.props
 const groups = Object.keys(profile.stack) as (keyof typeof profile.stack)[]
 ---
 
-<section id="about">
-  <h2 class="display">{labels.about}</h2>
-  <p>{labels.story}</p>
-</section>
-<section id="stack">
-  <h2 class="display">{labels.technologies}<span aria-hidden="true">✳</span></h2>
-  <div>
-    {
-      groups.map((key) => (
-        <div class="group">
-          <h3 class="micro">{labels[key]}</h3>
-          <TechnologyList technologies={profile.stack[key]} label={labels[key]} />
-        </div>
-      ))
-    }
-  </div>
-</section>
+{
+  section !== 'stack' && (
+    <section id="about">
+      <h2 class="display">{labels.about}</h2>
+      <div>
+        <p>{labels.story}</p>
+        {!section && (
+          <a class="text_link" href={getRelativeLocaleUrl(locale, 'about')}>
+            {pages.more_about}
+          </a>
+        )}
+      </div>
+    </section>
+  )
+}
+{
+  section === 'about' && (
+    <section>
+      <h2 class="display">{pages.focus}</h2>
+      <div>
+        <p>{pages.about_detail}</p>
+        <a class="text_link" href={getRelativeLocaleUrl(locale, 'stack')}>
+          {pages.more_stack}
+        </a>
+      </div>
+    </section>
+  )
+}
+{
+  section !== 'about' && (
+    <section id="stack">
+      <h2 class="display">
+        {labels.technologies}
+        <span aria-hidden="true">✳</span>
+      </h2>
+      <div>
+        {groups.map((key) => (
+          <div class="group">
+            <h3 class="micro">{labels[key]}</h3>
+            {section && <p class="usage">{pages[key]}</p>}
+            <TechnologyList technologies={profile.stack[key]} label={labels[key]} />
+          </div>
+        ))}
+        {!section && (
+          <a class="text_link" href={getRelativeLocaleUrl(locale, 'stack')}>
+            {pages.more_stack}
+          </a>
+        )}
+      </div>
+    </section>
+  )
+}
 <style>
+  .usage {
+    margin: 1rem 0;
+    font-size: 1.15rem;
+  }
+  :global(.page_heading) + section {
+    border-top: 1px solid var(--line);
+  }
+
   section {
     margin: 0 var(--gutter);
     display: grid;

@@ -1,0 +1,121 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import type { Locale, Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+
+import { projects, type ProjectId } from '../../data/projects'
+import Cover from '../molecules/cover.astro'
+
+interface Props {
+  id: ProjectId
+  locale: Locale
+  labels: Messages['work']
+  pages: Messages['pages']
+}
+const { id, locale, labels, pages } = Astro.props
+const index = projects.findIndex((item) => item.id === id)
+const project = projects[index]
+if (!project) throw new Error('Unknown project ' + id)
+const next = projects[index + 1] ?? projects[0]
+const story = pages.cases[id]
+const screenshots: readonly string[] = project.screenshots
+---
+
+<article>
+  <a class="micro" href={getRelativeLocaleUrl(locale, 'work')}>{pages.all}</a>
+  <div class="overview">
+    <div>
+      <p class="micro">0{index + 1} / {labels[project.category]}</p>
+      <h1 class="display">{project.name}</h1>
+      <p>{labels[project.detail]}</p>
+      {project.tools.length > 0 && <p class="micro tools">{project.tools.join(' · ')}</p>}
+      {
+        project.link && (
+          <a class="text_link" href={project.link}>
+            {labels.visit} <Icon name="north_east" />
+          </a>
+        )
+      }
+    </div>
+    <Cover id={id} is_featured />
+  </div>
+  <section><h2>{pages.challenge}</h2><p>{story.challenge}</p></section>
+  <section><h2>{pages.approach}</h2><p>{story.approach}</p></section>
+  {
+    screenshots.length > 0 && (
+      <section>
+        <>
+          <h2>{pages.screens}</h2>
+          <div>
+            {screenshots.map((src) => (
+              <img src={src} loading="lazy" alt={project.name} />
+            ))}
+          </div>
+        </>
+      </section>
+    )
+  }
+  {
+    story.result && (
+      <section>
+        <>
+          <h2>{pages.results}</h2>
+          <p>{story.result}</p>
+        </>
+      </section>
+    )
+  }
+  <a class="text_link" href={getRelativeLocaleUrl(locale, 'work/' + next.id)}
+    >{pages.next} · {next.name} <Icon name="north_east" /></a
+  >
+</article>
+<style>
+  article {
+    padding: clamp(2rem, 4vw, 4rem) var(--gutter) var(--space);
+  }
+  .overview,
+  section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5%;
+    align-items: center;
+    padding: clamp(2rem, 5vw, 5rem) 0;
+  }
+  h1 {
+    font-size: min(6vw, 6rem);
+    margin: 0.24em 0;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    font-size: clamp(2rem, 4vw, 4rem);
+    letter-spacing: -0.05em;
+  }
+  section {
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  p:not(.micro) {
+    font-size: clamp(1.15rem, 1.7vw, 1.65rem);
+    letter-spacing: -0.025em;
+    line-height: 1.45;
+  }
+  .tools {
+    color: var(--muted);
+    margin-top: 1.5rem;
+  }
+  img {
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 45rem) {
+    .overview,
+    section {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    h1 {
+      font-size: 12vw;
+    }
+  }
+</style>

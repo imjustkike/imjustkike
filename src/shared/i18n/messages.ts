@@ -6,6 +6,32 @@ export const languages = Object.keys(locales) as Locale[]
 export { locales }
 
 export interface Messages {
+  pages: {
+    results: string
+    work_intro: string
+    read: string
+    all: string
+    next: string
+    challenge: string
+    approach: string
+    screens: string
+    about_intro: string
+    focus: string
+    about_detail: string
+    stack_intro: string
+    languages: string
+    interfaces: string
+    services: string
+    contact_intro: string
+    email: string
+    place: string
+    more_about: string
+    more_stack: string
+    cases: Record<
+      'ridenow' | 'pm' | 'quikfixs',
+      { challenge: string; approach: string; result?: string }
+    >
+  }
   language: string
   theme: string
   themes: Record<Theme, string>
@@ -52,6 +78,55 @@ export interface Messages {
 
 export const messages = {
   en: {
+    pages: {
+      results: 'Results',
+      work_intro: 'Three projects spanning mobility, construction and cloud services.',
+      read: 'View project',
+      all: 'All projects',
+      next: 'Next project',
+      challenge: 'The challenge',
+      approach: 'How I tackled it',
+      screens: 'Product screens',
+      about_intro: 'From food packaging in Venezuela to software in Madrid.',
+      focus: 'What I look for',
+      about_detail:
+        'I start with the decision a person needs to make. For a driver, that might mean comparing the distance to the pickup with the length of the trip. I put those details together so the driver can weigh both at a glance.',
+      stack_intro: 'How I build a product, from the interface to the data behind it.',
+      languages:
+        'I use TypeScript to describe the data shared by the app and its services, including the states a trip can move through.',
+      interfaces:
+        'I build web interfaces with React, mobile apps with React Native and Expo, and desktop tools with Tauri.',
+      services:
+        'I use Cloud Functions for trip logic and Firebase for live updates. For relational data, I work with PostgreSQL.',
+      contact_intro: 'Tell me what you’re building, who it’s for and where you need a hand.',
+      email: 'Email me',
+      place: 'Based in',
+      more_about: 'More about me',
+      more_stack: 'Explore my stack',
+      cases: {
+        ridenow: {
+          result: '',
+          challenge:
+            'A rider needs a precise pickup point. A driver needs to judge a request in seconds, even with patchy coverage.',
+          approach:
+            'I let riders position the pickup by moving the map. Drivers can compare requests and keep the active trip on their phone if the connection drops.',
+        },
+        pm: {
+          result: '',
+          challenge:
+            'Project managers work at a desk while crews move between job sites. Each team needs access to the project from a different device.',
+          approach:
+            'I worked on the web and desktop tools for the office and the mobile experience for crews on site.',
+        },
+        quikfixs: {
+          result: '',
+          challenge:
+            'The app needed to display information managed in the cloud and send changes back from the interface.',
+          approach:
+            'I connected the app’s screens to Firebase so the interface could read and update data through the same service.',
+        },
+      },
+    },
     language: 'Language',
     theme: 'Theme',
     themes: { system: 'System', light: 'Light', dark: 'Dark', forest: 'Forest' },
@@ -100,6 +175,56 @@ export const messages = {
     },
   },
   es: {
+    pages: {
+      results: 'Resultados',
+      work_intro: 'Tres proyectos de movilidad, construcción y servicios en la nube.',
+      read: 'Ver proyecto',
+      all: 'Todos los proyectos',
+      next: 'Siguiente proyecto',
+      challenge: 'El reto',
+      approach: 'Cómo lo abordé',
+      screens: 'Pantallas del producto',
+      about_intro: 'Del diseño de envases en Venezuela al desarrollo de software en Madrid.',
+      focus: 'En qué me fijo',
+      about_detail:
+        'Empiezo por la decisión que tiene que tomar la persona. Un conductor, por ejemplo, compara la distancia hasta el pasajero con la del viaje. Por eso reúno esos dos datos para que pueda decidir de un vistazo.',
+      stack_intro:
+        'Cómo construyo un producto, desde la interfaz hasta los datos que la sostienen.',
+      languages:
+        'Uso TypeScript para describir los datos que comparten la aplicación y sus servicios, como los estados por los que pasa un viaje.',
+      interfaces:
+        'Desarrollo interfaces web con React, aplicaciones móviles con React Native y Expo y herramientas de escritorio con Tauri.',
+      services:
+        'Uso Cloud Functions para la lógica de los viajes y Firebase para las actualizaciones en tiempo real. Para datos relacionales trabajo con PostgreSQL.',
+      contact_intro: 'Cuéntame qué estás construyendo, para quién y en qué necesitas ayuda.',
+      email: 'Escríbeme',
+      place: 'Trabajo desde',
+      more_about: 'Más sobre mí',
+      more_stack: 'Ver mis herramientas',
+      cases: {
+        ridenow: {
+          result: '',
+          challenge:
+            'El pasajero necesita indicar el punto de recogida con precisión. El conductor tiene segundos para valorar la solicitud, incluso con poca cobertura.',
+          approach:
+            'El pasajero puede ajustar la recogida moviendo el mapa. El conductor puede comparar solicitudes y conservar el viaje activo en el teléfono si se queda sin conexión.',
+        },
+        pm: {
+          result: '',
+          challenge:
+            'Los responsables coordinan los proyectos desde la oficina y los equipos se desplazan entre obras. Cada grupo necesita consultar el proyecto desde un dispositivo distinto.',
+          approach:
+            'Trabajé en las herramientas web y de escritorio para la oficina y en la experiencia móvil para los equipos en obra.',
+        },
+        quikfixs: {
+          result: '',
+          challenge:
+            'La aplicación necesitaba mostrar información gestionada en la nube y enviar cambios desde la interfaz.',
+          approach:
+            'Conecté las pantallas con Firebase para que la interfaz pudiera consultar y actualizar datos a través del mismo servicio.',
+        },
+      },
+    },
     language: 'Idioma',
     theme: 'Tema',
     themes: { system: 'Sistema', light: 'Claro', dark: 'Oscuro', forest: 'Bosque' },

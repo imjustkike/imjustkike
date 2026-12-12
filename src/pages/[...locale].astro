@@ -1,48 +1,113 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
 
-import { ContactBar } from '@features/contact'
+import { ContactBar, contact } from '@features/contact'
 import { ProfileHero, ProfileStory, profile } from '@features/profile'
-import { SelectedWork } from '@features/work'
+import { SelectedWork, ProjectStory, projects } from '@features/work'
 import SiteLayout from '@layouts/site_layout.astro'
 import { languages, messages, type Locale } from '@shared/i18n/messages'
 import Preferences from '@shared/ui/molecules/preferences.astro'
 
+const sections = ['work', 'about', 'stack', 'contact'] as const
 export function getStaticPaths() {
-  return languages.map((locale) => ({
-    params: { locale: getRelativeLocaleUrl(locale).replaceAll('/', '') || undefined },
-    props: { locale },
-  }))
+  const paths = [
+    '',
+    'work',
+    'about',
+    'stack',
+    'contact',
+    ...projects.map((project) => 'work/' + project.id),
+  ]
+  return languages.flatMap((locale) =>
+    paths.map((path) => ({
+      params: { locale: getRelativeLocaleUrl(locale, path).replace(/^\/|\/$/g, '') || undefined },
+      props: { locale, path },
+    })),
+  )
 }
-
 interface Props {
   locale: Locale
+  path: string
 }
-const { locale } = Astro.props
+const { locale, path } = Astro.props
 const labels = messages[locale]
+const section = sections.find((key) => path.split('/')[0] === key)
+const project = projects.find((item) => path === 'work/' + item.id)
+const heading = project?.name ?? (section ? labels.nav[section] : labels.profile.role)
+const description = project
+  ? labels.work[project.detail]
+  : section
+    ? labels.pages[`${section}_intro`]
+    : labels.profile.introduction
 ---
 
 <SiteLayout
   locale={locale}
-  path=""
-  title={`${profile.name} — ${labels.profile.role}`}
-  description={labels.profile.introduction}
+  path={path}
+  title={path ? `${heading} — ${profile.name}` : `${profile.name} — ${heading}`}
+  description={description}
 >
   <a class="skip" href="#main">{labels.nav.skip}</a>
   <header id="top" tabindex="-1">
     <a href={getRelativeLocaleUrl(locale)} class="signature" aria-label={profile.name}></a>
     <nav class="sections" aria-label={labels.nav.sections}>
-      <a href="#work">{labels.nav.work}</a>
-      <a href="#about">{labels.nav.about}</a>
-      <a href="#stack">{labels.nav.stack}</a>
-      <a href="#contact">{labels.nav.contact}</a>
+      {
+        sections.map((key) => (
+          <a
+            href={getRelativeLocaleUrl(locale, key)}
+            aria-current={path === key ? 'page' : section === key ? 'location' : undefined}
+          >
+            {labels.nav[key]}
+          </a>
+        ))
+      }
     </nav>
-    <Preferences locale={locale} path="" />
+    <Preferences locale={locale} path={path} />
   </header>
   <main id="main" tabindex="-1">
-    <ProfileHero labels={labels.profile} />
-    <SelectedWork labels={labels.work} />
-    <ProfileStory labels={labels.profile} />
+    {!path && <ProfileHero labels={labels.profile} />}
+    {
+      project ? (
+        <ProjectStory id={project.id} labels={labels.work} pages={labels.pages} locale={locale} />
+      ) : (
+        <>
+          {section && (
+            <div class="page_heading">
+              <h1 class="display">{heading}</h1>
+              <p>{description}</p>
+            </div>
+          )}
+          {(!section || section === 'work') && (
+            <SelectedWork
+              locale={locale}
+              labels={labels.work}
+              pages={labels.pages}
+              is_archive={section === 'work'}
+            />
+          )}
+          {(!section || section === 'about' || section === 'stack') && (
+            <ProfileStory
+              labels={labels.profile}
+              pages={labels.pages}
+              locale={locale}
+              section={section}
+            />
+          )}
+          {section === 'contact' && (
+            <div class="contact_details">
+              <div>
+                <h2 class="micro">{labels.pages.email}</h2>
+                <a href={'mailto:' + contact.email}>{contact.email}</a>
+              </div>
+              <div>
+                <h2 class="micro">{labels.pages.place}</h2>
+                {labels.profile.location}
+              </div>
+            </div>
+          )}
+        </>
+      )
+    }
   </main>
   <ContactBar client:load labels={labels.contact} />
 </SiteLayout>
@@ -64,7 +129,7 @@ const labels = messages[locale]
   }
   header {
     margin: 0 var(--gutter);
-    padding: 1.35rem 0;
+    min-height: var(--header_size);
     border-bottom: 1px solid var(--line);
     gap: 0.65rem;
   }
@@ -86,8 +151,8 @@ const labels = messages[locale]
   @media (max-width: 50rem) {
     header {
       flex-wrap: wrap;
-      padding: 0.8rem 0 0.3rem;
-      gap: 0.45rem;
+      padding: 0.3rem 0;
+      gap: 0 0.45rem;
     }
     .signature {
       margin-right: auto;
@@ -107,6 +172,52 @@ const labels = messages[locale]
       gap: 0.25rem;
     }
     .signature {
+      width: 3.5rem;
+    }
+  }
+
+  .sections a[aria-current] {
+    color: var(--accent);
+    box-shadow: inset 0 -3px var(--accent);
+  }
+  .page_heading,
+  .contact_details {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 2rem;
+    flex-wrap: wrap;
+    padding: var(--space) var(--gutter);
+  }
+  .page_heading p,
+  .contact_details {
+    font-size: clamp(1.2rem, 2vw, 2rem);
+    line-height: 1.35;
+    letter-spacing: -0.03em;
+  }
+  .page_heading p {
+    max-width: 32ch;
+  }
+  .contact_details {
+    padding-top: 0;
+  }
+  .contact_details h2 {
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+  @media (max-height: 30rem) and (min-width: 34rem) {
+    header {
+      flex-wrap: nowrap;
+      padding: 0;
+    }
+    .sections {
+      order: 0;
+      width: auto;
+      gap: 1.6vw;
+      font-size: 0.8rem;
+    }
+    .signature {
+      margin: 0;
       width: 3.5rem;
     }
   }
