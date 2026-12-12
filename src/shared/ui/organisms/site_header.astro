@@ -1,0 +1,260 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import { messages, type Locale } from '@shared/i18n/messages'
+import { Icon } from '../atoms/icon'
+import Preferences from '../molecules/preferences.astro'
+
+interface Props {
+  locale: Locale
+  path: string
+  name: string
+}
+const { locale, path, name } = Astro.props
+const labels = messages[locale]
+const home = getRelativeLocaleUrl(locale)
+const links = ['work', 'about', 'stack', 'github', 'contact'] as const
+---
+
+<a class="skip" href="#main">{labels.nav.skip}</a>
+<div id="top" tabindex="-1"></div>
+<header>
+  <a href={home} class="signature" aria-label={name}></a>
+  <div class="preferences"><Preferences locale={locale} path={path} /></div>
+  <button
+    hidden
+    type="button"
+    aria-controls="primary_links"
+    aria-expanded="false"
+    aria-label={labels.nav.menu}><span></span></button
+  >
+  <nav id="primary_links" aria-label={labels.nav.sections}>
+    {
+      links.map((key) => (
+        <a
+          href={key === 'github' ? home + '#github' : getRelativeLocaleUrl(locale, key)}
+          aria-current={path === key ? 'page' : path.startsWith(key + '/') ? 'location' : undefined}
+        >
+          {key === 'github' ? 'GitHub' : labels.nav[key]}
+          {key === 'contact' && <Icon name="north_east" size={18} />}
+        </a>
+      ))
+    }
+  </nav>
+</header>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[aria-controls="primary_links"]')
+  const links = document.querySelector('#primary_links')
+  if (toggle && links) {
+    toggle.hidden = false
+    const close = () => toggle.setAttribute('aria-expanded', 'false')
+    toggle.addEventListener('click', () =>
+      toggle.getAttribute('aria-expanded') === 'true'
+        ? close()
+        : toggle.setAttribute('aria-expanded', 'true'),
+    )
+    links.addEventListener('click', close)
+    const outside = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        !toggle.contains(event.target) &&
+        !links.contains(event.target)
+      )
+        close()
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        close()
+        toggle.focus()
+      }
+    })
+    matchMedia('(max-width: 62rem)').addEventListener('change', close)
+  }
+</script>
+<style>
+  .skip {
+    position: fixed;
+    top: -10rem;
+    background: var(--paper);
+    padding: 1rem;
+    z-index: 30;
+  }
+  .skip:focus {
+    top: 0;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    backdrop-filter: blur(18px);
+    display: flex;
+    align-items: center;
+    padding-inline: var(--gutter);
+    gap: clamp(0.65rem, 1.8vw, 2rem);
+    min-height: var(--header_size);
+    border-bottom: 1px solid var(--line);
+  }
+  .signature {
+    width: clamp(5.5rem, 7vw, 7.25rem);
+    height: 44px;
+    background: var(--logo) left center/contain no-repeat;
+    margin-right: auto;
+  }
+  .preferences {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  button {
+    display: none;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 2.4vw, 2.75rem);
+  }
+  nav a {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    padding: 0.75rem 0;
+    position: relative;
+  }
+  nav a:hover {
+    text-decoration: none;
+  }
+  nav a:not(:last-child):after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.25rem;
+    height: 2px;
+    background: var(--accent);
+    scale: 0 1;
+    transform-origin: left;
+  }
+  nav a:is(:hover, [aria-current]):after {
+    scale: 1;
+  }
+  nav a:last-child {
+    background: var(--mint);
+    color: var(--on_mint);
+    padding: 0.8rem 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    border-radius: 4rem;
+  }
+  nav a:last-child:focus-visible {
+    outline-color: var(--accent);
+  }
+  nav a:last-child:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  @media (min-width: 62.01rem) {
+    .preferences {
+      order: 1;
+      border-left: 1px solid var(--line);
+      padding-left: 1.2rem;
+    }
+  }
+  @media (max-width: 62rem) {
+    header {
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .signature {
+      width: 4.7rem;
+    }
+    button:not([hidden]) {
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      background: var(--mint);
+      border: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: var(--on_mint);
+    }
+    button:focus-visible {
+      outline-color: var(--accent);
+    }
+    button span:before,
+    button span:after {
+      content: '';
+      display: block;
+      width: 19px;
+      height: 2px;
+      background: currentColor;
+      transform: translateY(-3px);
+    }
+    button span:after {
+      transform: translateY(3px);
+    }
+    button[aria-expanded='true'] span:before {
+      transform: translateY(1px) rotate(45deg);
+    }
+    button[aria-expanded='true'] span:after {
+      transform: translateY(-1px) rotate(-45deg);
+    }
+    button:not([hidden])[aria-expanded='false'] + nav {
+      display: none;
+    }
+    nav {
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.86rem;
+    }
+    button:not([hidden]) + nav {
+      position: absolute;
+      inset: 100% 0 auto;
+      display: grid;
+      gap: 0;
+      justify-content: stretch;
+      background: var(--paper);
+      padding: 0.8rem var(--gutter) 1.5rem;
+      box-shadow: 0 2rem 3rem #0002;
+      max-height: calc(100dvh - var(--header_size));
+      overflow: auto;
+      font-size: clamp(1.45rem, 6vw, 2rem);
+    }
+    nav a:not(:last-child) {
+      border-top: 1px solid var(--line);
+    }
+    nav a:last-child {
+      justify-content: space-between;
+      margin-top: 0.5rem;
+    }
+  }
+  @media (max-width: 22rem) {
+    header {
+      gap: 0.35rem;
+    }
+    .signature {
+      width: 3.85rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button span:before,
+    button span:after,
+    nav a:after {
+      transition:
+        transform 0.25s,
+        scale 0.25s;
+    }
+    button[aria-expanded='true'] + nav {
+      animation: unfold 0.25s ease-out;
+    }
+    @keyframes unfold {
+      from {
+        opacity: 0;
+        translate: 0 -0.55rem;
+      }
+    }
+  }
+</style>

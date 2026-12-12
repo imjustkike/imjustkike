@@ -11,7 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test tests/architecture.test.mjs",
+    "test": "node --test tests/architecture.test.mjs tests/github.test.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify": "npm test && npm run check && npm run build && node --test tests/build.test.mjs"

@@ -10,9 +10,16 @@ interface Props {
   description: string
   locale: Locale
   path: string
+  name: string
+  image: string
+  structured_data: Record<string, unknown>
 }
 
-const { title, description, locale, path } = Astro.props
+const { title, description, locale, path, name, image, structured_data } = Astro.props
+const absolute = (language: Locale) =>
+  new URL(getRelativeLocaleUrl(language, path), Astro.site).href
+const canonical = absolute(locale)
+const cover = new URL(image, Astro.site).href
 ---
 
 <!doctype html>
@@ -23,9 +30,36 @@ const { title, description, locale, path } = Astro.props
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {
       languages.map((language) => (
-        <link rel="alternate" hreflang={language} href={getRelativeLocaleUrl(language, path)} />
+        <link rel="alternate" hreflang={language} href={absolute(language)} />
       ))
     }
+    <link rel="alternate" hreflang="x-default" href={absolute('en')} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:image" content={cover} />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:locale" content={locale === 'es' ? 'es_ES' : 'en_US'} />
+    <meta
+      name="twitter:card"
+      content={path.startsWith('work/') ? 'summary_large_image' : 'summary'}
+    />
+    <meta name="twitter:image" content={cover} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        ...structured_data,
+        url: canonical,
+        inLanguage: locale,
+        name: title,
+        description,
+        image: cover,
+      }).replaceAll('<', '\\u003c')}
+    />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />

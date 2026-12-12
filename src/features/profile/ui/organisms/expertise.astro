@@ -1,0 +1,113 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import type { Locale, Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+
+interface Props {
+  locale: Locale
+  labels: Messages['landing']
+  paths: readonly string[]
+}
+const { locale, labels, paths } = Astro.props
+---
+
+<section aria-labelledby="expertise">
+  <h2 class="display" id="expertise">{labels.services}</h2>
+  <div class="services">
+    {
+      labels.expertise.map(([title, body, link], index) => (
+        <article>
+          <div class="art" aria-hidden="true">
+            <span class="micro">0{index + 1}</span>
+            <svg viewBox="0 0 140 90" fill="none" stroke="currentColor" stroke-width="2">
+              {Array.from({ length: 5 }, (_, n) =>
+                index === 0 ? (
+                  <rect
+                    x={26 + n * 11}
+                    y={16}
+                    width="36"
+                    height="62"
+                    rx="8"
+                    transform="rotate(18 70 45)"
+                  />
+                ) : index === 1 ? (
+                  <path d={`M${18 + n * 9} ${28 - n * 4}h66v50h-66Z m0 10h66`} />
+                ) : (
+                  <ellipse cx="70" cy={24 + n * 11} rx="48" ry="17" />
+                ),
+              )}
+            </svg>
+          </div>
+          <>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </>
+          <a class="text_link" href={getRelativeLocaleUrl(locale, paths[index])}>
+            {link}
+            <Icon name="north_east" />
+          </a>
+        </article>
+      ))
+    }
+  </div>
+</section>
+<style>
+  section {
+    padding: var(--space) var(--gutter);
+    background: color-mix(in srgb, var(--accent) 6%, var(--paper));
+  }
+  .services {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4vw;
+    margin-top: 3rem;
+  }
+  article {
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+  .art {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding-block: 1.6rem;
+    color: var(--accent);
+  }
+  svg {
+    width: 8rem;
+  }
+  h3 {
+    font-size: clamp(1.6rem, 2.4vw, 2.6rem);
+    letter-spacing: -0.05em;
+  }
+  p {
+    font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+    line-height: 1.5;
+    letter-spacing: -0.018em;
+    color: var(--muted);
+    margin: 1rem 0 auto;
+  }
+  @media (max-width: 50rem) {
+    .services {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .art {
+      padding-block: 1rem;
+    }
+    svg {
+      width: 6rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    svg {
+      transition: rotate 0.35s;
+    }
+    article:hover svg {
+      rotate: -8deg;
+    }
+  }
+</style>

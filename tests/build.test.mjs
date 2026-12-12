@@ -86,8 +86,8 @@ test('theme selection survives reload and falls back safely', () => {
 })
 
 for (const [file, story, action] of [
-  ['index.html', 'I started with packaging.', 'Let’s talk'],
-  ['es/index.html', 'Empecé diseñando envases.', 'Hablemos'],
+  ['index.html', 'I started as a graphic designer.', 'Let’s talk'],
+  ['es/index.html', 'Empecé como diseñador gráfico.', 'Hablemos'],
 ]) {
   test(`portfolio navigation, projects and footer in ${file}`, () => {
     const html = readFileSync('dist/' + file, 'utf8')
@@ -105,7 +105,9 @@ for (const [file, story, action] of [
     assert.match(html, /<img[^>]+src="\/images\/kike.png"[^>]+alt="Kike García"/)
     assert.ok(readFileSync('dist/images/kike.png').length > 0)
     assert.match(html, /<details\b[^>]*\bopen\b[^>]*id="ridenow"/)
-    const summaries = [...html.matchAll(/<summary\b[^>]*>(.*?)<\/summary>/gs)]
+    const work = html.match(/<section id="work".*?<\/section>/s)?.[0]
+    assert.ok(work)
+    const summaries = [...work.matchAll(/<summary\b[^>]*>(.*?)<\/summary>/gs)]
     assert.equal(summaries.length, 3)
     for (const name of ['RideNow', 'PM Arquitectural', 'QuikFixs']) {
       assert.ok(summaries.some(([, summary]) => summary.includes(name)))
@@ -135,7 +137,9 @@ for (const prefix of ['/', '/es/']) {
       for (const base of ['/', '/es/']) {
         const target = 'href="' + base + suffix + '"'
         assert.ok(
-          html.match(/<link [^>]*rel="alternate"[^>]*>/g)?.some((link) => link.includes(target)),
+          html
+            .match(/<link [^>]*rel="alternate"[^>]*>/g)
+            ?.some((link) => link.includes('href="https://imjustkike.com' + base + suffix + '"')),
         )
         assert.ok(
           html.match(/<a [^>]+hreflang="[^"]+"[^>]*>/g)?.some((link) => link.includes(target)),
@@ -164,3 +168,51 @@ for (const prefix of ['/', '/es/']) {
     })
   }
 }
+
+test('search metadata and sitemap reference the same localized pages', () => {
+  const site = 'https://imjustkike.com'
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])
+  assert.equal(new Set(urls).size, 16)
+  assert.ok(readFileSync('dist/robots.txt', 'utf8').includes('Sitemap: ' + site + '/sitemap.xml'))
+  for (const url of urls) {
+    assert.equal(new URL(url).origin, site)
+    const html = readFileSync('dist' + new URL(url).pathname + 'index.html', 'utf8')
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'))
+    assert.ok(html.includes('property="og:url" content="' + url + '"'))
+    const schema = JSON.parse(
+      html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1],
+    )
+    assert.equal(schema.url, url)
+    assert.ok(schema.description)
+    assert.ok(readFileSync('dist' + new URL(schema.image).pathname).length)
+    assert.ok(html.includes('aria-controls="primary_links"'))
+    if (['/', '/es/'].includes(new URL(url).pathname)) {
+      assert.equal(schema.mainEntity.name, 'Kike García')
+      for (const id of ['github', 'expertise', 'questions'])
+        assert.ok(html.includes('id="' + id + '"'))
+      assert.ok(html.includes('href="https://github.com/imjustkike"'))
+    }
+  }
+})
+
+test('both homepages and biographies reflect graphic design work', () => {
+  for (const [base, header, experience] of [
+    [
+      '/',
+      'I started as a graphic designer.',
+      'social media graphics, brand identities and packaging',
+    ],
+    [
+      '/es/',
+      'Empecé como diseñador gráfico.',
+      'redes sociales, identidades corporativas y packaging',
+    ],
+  ]) {
+    for (const path of ['', 'about/']) {
+      const html = readFileSync('dist' + base + path + 'index.html', 'utf8')
+      assert.ok(html.includes(header) && html.includes(experience))
+      if (!path) assert.ok(html.includes('id="calendar_title"'))
+    }
+  }
+})

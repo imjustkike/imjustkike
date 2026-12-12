@@ -1,0 +1,95 @@
+---
+import type { Messages } from '@shared/i18n/messages'
+interface Props {
+  labels: Messages['landing']
+}
+const { labels } = Astro.props
+---
+
+<section aria-labelledby="questions">
+  <h2 class="display" id="questions">{labels.faq}</h2>
+  <div>
+    {
+      labels.questions.map(([title, body]) => (
+        <details>
+          <>
+            <summary>{title}</summary>
+            <p>{body}</p>
+          </>
+        </details>
+      ))
+    }
+  </div>
+</section>
+<style>
+  section {
+    padding: var(--space) var(--gutter);
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 4vw;
+  }
+  h2 {
+    font-size: clamp(2.6rem, 5.9vw, 6rem);
+  }
+  details {
+    border-top: 1px solid var(--line);
+  }
+  details:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: clamp(1.18rem, 1.9vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    padding: 1.5rem 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:after {
+    content: '+';
+    color: var(--accent);
+    font: 1.8rem var(--mono);
+  }
+  details[open] summary:after {
+    transform: rotate(45deg);
+  }
+  p {
+    font-size: 1.1rem;
+    line-height: 1.55;
+    color: var(--muted);
+    padding: 0 2rem 1.6rem 0;
+  }
+  @media (max-width: 50rem) {
+    section {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    summary:after {
+      transition: transform 0.28s;
+    }
+    @supports (interpolate-size: allow-keywords) {
+      details {
+        interpolate-size: allow-keywords;
+      }
+      details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size 0.32s ease,
+          content-visibility 0.32s allow-discrete;
+      }
+      details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+</style>
