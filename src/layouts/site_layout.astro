@@ -1,25 +1,45 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import { languages, type Locale } from '@shared/i18n/messages'
+import { themes, theme_styles } from '@shared/themes/registry'
 import '@shared/styles/global.css'
 
 interface Props {
   title: string
   description: string
+  locale: Locale
+  path: string
 }
 
-const { title, description } = Astro.props
+const { title, description, locale, path } = Astro.props
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      languages.map((language) => (
+        <link rel="alternate" hreflang={language} href={getRelativeLocaleUrl(language, path)} />
+      ))
+    }
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <style is:inline set:html={theme_styles}></style>
+    <script is:inline define:vars={{ theme_ids: Object.keys(themes) }}>
+      try {
+        const saved = localStorage.getItem('portfolio_theme')
+        if (theme_ids.includes(saved)) document.documentElement.dataset.theme = saved
+      } catch {
+        // Fall back to the system preference.
+      }
+    </script>
   </head>
   <body>
     <slot />

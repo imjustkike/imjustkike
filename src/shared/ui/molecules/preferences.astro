@@ -1,0 +1,111 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import { languages, locales, messages, type Locale } from '@shared/i18n/messages'
+import { themes } from '@shared/themes/registry'
+import { Icon } from '../atoms/icon'
+
+interface Props {
+  locale: Locale
+  path: string
+}
+const { locale, path } = Astro.props
+const labels = messages[locale]
+---
+
+<nav aria-label={labels.language}>
+  {
+    languages.map((language) => (
+      <a
+        lang={language}
+        hreflang={language}
+        href={getRelativeLocaleUrl(language, path)}
+        aria-current={language === locale ? 'page' : undefined}
+        aria-label={locales[language]}
+      >
+        {language.toUpperCase()}
+      </a>
+    ))
+  }
+</nav>
+<label hidden id="theme_control">
+  <Icon name="palette" />
+  <select id="theme_picker" aria-label={labels.theme}>
+    <option value="system">{labels.themes.system}</option>
+    {
+      Object.keys(themes).map((id) => (
+        <option value={id}>{labels.themes[id as keyof typeof themes]}</option>
+      ))
+    }
+  </select>
+</label>
+
+<script>
+  const picker = document.querySelector<HTMLSelectElement>('#theme_picker')
+  const control = document.querySelector('#theme_control')
+  if (picker && control) {
+    const root = document.documentElement
+    picker.value = root.dataset.theme ?? 'system'
+    control.removeAttribute('hidden')
+    picker.addEventListener('change', () => {
+      if (picker.value === 'system') delete root.dataset.theme
+      else root.dataset.theme = picker.value
+      try {
+        localStorage.setItem('portfolio_theme', picker.value)
+      } catch {
+        // The current page still works with storage disabled.
+      }
+    })
+  }
+</script>
+
+<style>
+  nav,
+  label:not([hidden]) {
+    display: flex;
+    align-items: center;
+  }
+  nav,
+  label {
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+  }
+  nav {
+    padding: 2px;
+  }
+  a {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    font: 600 0.8rem system-ui;
+  }
+  a[aria-current] {
+    background: var(--mint);
+    color: var(--on_mint);
+  }
+  label {
+    position: relative;
+  }
+  label :global(.icon) {
+    position: absolute;
+    left: 0.7rem;
+    pointer-events: none;
+  }
+  select {
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0 0.4rem 0 2.25rem;
+    height: 42px;
+    border: 0;
+    border-radius: 2rem;
+  }
+  option {
+    color: var(--ink);
+    background: var(--paper);
+  }
+</style>

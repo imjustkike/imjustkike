@@ -1,11 +1,14 @@
 import { useState } from 'react'
 
+import type { Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+
 import { contact } from '../../data/contact'
 import './contact_bar.css'
 
 type CopyState = 'idle' | 'copied' | 'failed'
 
-export function ContactBar() {
+export function ContactBar({ labels }: { labels: Messages['contact'] }) {
   const [copy_state, set_copy_state] = useState<CopyState>('idle')
 
   async function copy_email() {
@@ -21,34 +24,18 @@ export function ContactBar() {
     <footer className="contact_bar">
       <div className="email_group">
         <a href={`mailto:${contact.email}`}>{contact.email}</a>
-        <button
-          type="button"
-          onClick={copy_email}
-          aria-label="Copy email address"
-          title="Copy email address"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            aria-hidden="true"
-          >
-            <rect x="8" y="8" width="13" height="13" rx="2" />
-            <path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1" />
-          </svg>
+        <button type="button" onClick={copy_email} aria-label={labels.copy} title={labels.copy}>
+          <Icon name={copy_state === 'copied' ? 'check' : 'content_copy'} />
         </button>
         <span role="status">
-          {copy_state === 'copied' && 'Copied!'}
-          {copy_state === 'failed' && 'Select the address to copy it manually.'}
+          {copy_state === 'copied' && labels.copied}
+          {copy_state === 'failed' && labels.failed}
         </span>
       </div>
-      <nav aria-label="Social profiles">
+      <nav aria-label={labels.social}>
         {contact.links.map(({ label, url }) => (
           <a href={url} key={url}>
-            {label} <span aria-hidden="true">↗</span>
+            {label} <Icon name="north_east" />
           </a>
         ))}
       </nav>

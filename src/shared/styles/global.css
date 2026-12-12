@@ -1,9 +1,4 @@
 :root {
-  --paper: #f7f8f6;
-  --ink: #101933;
-  --accent: #204ce5;
-  --muted: #46526b;
-  --line: #cbd1de;
   font-family: 'Helvetica Neue', Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -37,6 +32,11 @@ a:hover {
   outline-offset: 4px;
 }
 ::selection {
-  color: white;
-  background: var(--accent);
+  color: var(--on_mint);
+  background: var(--mint);
+}
+
+.icon {
+  vertical-align: middle;
+  flex-shrink: 0;
 }

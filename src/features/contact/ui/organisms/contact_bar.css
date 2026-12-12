@@ -27,7 +27,8 @@
   cursor: pointer;
 }
 .email_group button:hover {
-  background: white;
+  background: var(--mint);
+  color: var(--on_mint);
 }
 .email_group [role='status'] {
   font-size: 0.85rem;

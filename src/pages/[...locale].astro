@@ -1,0 +1,105 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+import { ContactBar, contact } from '@features/contact'
+import { ProfileHero, profile } from '@features/profile'
+import SiteLayout from '@layouts/site_layout.astro'
+import { languages, messages, type Locale } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+import Preferences from '@shared/ui/molecules/preferences.astro'
+
+export function getStaticPaths() {
+  return languages.map((locale) => ({
+    params: { locale: getRelativeLocaleUrl(locale).replaceAll('/', '') || undefined },
+    props: { locale },
+  }))
+}
+
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const labels = messages[locale]
+---
+
+<SiteLayout
+  locale={locale}
+  path=""
+  title={`${profile.name} — ${labels.profile.role}`}
+  description={labels.profile.introduction}
+>
+  <header>
+    <a href={getRelativeLocaleUrl(locale)} class="signature" aria-label={profile.name}></a>
+    <Preferences locale={locale} path="" />
+    <a class="action" href={`mailto:${contact.email}`} aria-label={labels.contact.action}>
+      <span>{labels.contact.action}</span><Icon name="north_east" />
+    </a>
+  </header>
+  <main>
+    <ProfileHero labels={labels.profile} />
+  </main>
+  <ContactBar client:load labels={labels.contact} />
+</SiteLayout>
+
+<style>
+  header,
+  .action {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  header {
+    flex-wrap: wrap;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+  }
+  .signature {
+    width: 110px;
+    height: 44px;
+    margin-right: auto;
+    background: var(--logo) left center/contain no-repeat;
+  }
+  .action {
+    background: var(--mint);
+    color: var(--on_mint);
+    border-radius: 2rem;
+    padding: 0 1.1rem;
+    height: 44px;
+  }
+  .action:hover {
+    color: var(--on_mint);
+  }
+  @media (max-width: 40rem) {
+    header {
+      gap: 0.4rem;
+      padding: 1rem 0;
+    }
+    .signature {
+      width: 78px;
+    }
+    .action {
+      padding: 0;
+      width: 44px;
+      justify-content: center;
+    }
+    .action span {
+      display: none;
+    }
+  }
+  @media (max-width: 25rem) {
+    header {
+      justify-content: space-between;
+    }
+    .signature {
+      flex-basis: 60%;
+      background-size: 85px;
+    }
+    .action {
+      order: -1;
+    }
+    .signature {
+      order: -2;
+    }
+  }
+</style>
