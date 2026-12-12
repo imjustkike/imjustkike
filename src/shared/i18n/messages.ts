@@ -69,6 +69,25 @@ export interface Messages {
     focus: string
     about_detail: string
     stack_intro: string
+    ai: string
+    tool_notes: Record<
+      | 'typescript'
+      | 'javascript'
+      | 'react'
+      | 'react_native'
+      | 'expo'
+      | 'tauri'
+      | 'node'
+      | 'postgres'
+      | 'firebase'
+      | 'firestore'
+      | 'functions'
+      | 'antigravity'
+      | 'codex'
+      | 'claude_code'
+      | 'gentle_shell',
+      string
+    >
     languages: string
     interfaces: string
     services: string
@@ -103,6 +122,7 @@ export interface Messages {
     about: string
     story: string
     technologies: string
+    ai: string
     interfaces: string
     services: string
     languages: string
@@ -277,7 +297,27 @@ export const messages = {
       focus: 'What I look for',
       about_detail:
         'I start with the decision a person needs to make. For a driver, that might mean comparing the distance to the pickup with the length of the trip. I put those details together so the driver can weigh both at a glance.',
-      stack_intro: 'How I build a product, from the interface to the data behind it.',
+      ai: 'I use AI in my editor and terminal to explore code, compare solutions and test changes.',
+      tool_notes: {
+        typescript: 'I model ride states so the app and server share the same rules.',
+        javascript: 'I use it for browser interactions, from handling clicks to animating an SVG.',
+        react:
+          'I build dashboards with reusable components for finding, filtering and managing records.',
+        react_native: 'I build RideNow’s mobile screens for passengers and drivers.',
+        expo: 'I integrate device features like location and prepare builds for iOS and Android.',
+        tauri: 'I bring web interfaces like the RideNow CRM to the desktop.',
+        node: 'I run JavaScript on the server to connect apps with external services.',
+        postgres: 'I model related records and query them with SQL.',
+        firebase: 'I connect real-time updates and notifications so drivers receive ride offers.',
+        firestore: 'I store users and rides in documents that both the app and CRM can query.',
+        functions: 'I handle ride events and coordinate the distribution of requests to drivers.',
+        antigravity: 'A development environment that brings the editor and coding agents together.',
+        codex: 'A coding agent for exploring a repository, editing code and running tests.',
+        claude_code:
+          'A coding assistant for understanding and editing a project from the terminal.',
+        gentle_shell: 'My terminal workspace for projects and AI tools.',
+      },
+      stack_intro: 'The tools I use to build apps, connect services and code with AI.',
       languages:
         'I use TypeScript to describe the data shared by the app and its services, including the states a trip can move through.',
       interfaces:
@@ -335,6 +375,7 @@ export const messages = {
       story:
         'In Venezuela, I designed social media graphics, brand identities and packaging for businesses. I learned to ask what people should see first. That question still guides me when I design a screen for a driver who has seconds to choose a ride. I moved into freelance web development, studied full-stack development at SoyHenry and joined Ride Now Taxis in 2023.',
       technologies: 'My stack',
+      ai: 'AI-assisted development',
       interfaces: 'Web, mobile & desktop',
       services: 'Services & data',
       languages: 'Languages',
@@ -669,8 +710,32 @@ export const messages = {
       focus: 'En qué me fijo',
       about_detail:
         'Empiezo por la decisión que tiene que tomar la persona. Un conductor, por ejemplo, compara la distancia hasta el pasajero con la del viaje. Por eso reúno esos dos datos para que pueda decidir de un vistazo.',
+      ai: 'Desde el editor y la terminal, uso IA para explorar el código, comparar soluciones y comprobar cambios con pruebas.',
+      tool_notes: {
+        typescript:
+          'Describo los estados de un viaje para que la app y el servidor compartan las mismas reglas.',
+        javascript:
+          'Lo uso para las interacciones del navegador, desde responder a un clic hasta animar un SVG.',
+        react:
+          'Construyo paneles con componentes reutilizables para buscar, filtrar y gestionar registros.',
+        react_native: 'Desarrollo las pantallas móviles de RideNow para pasajeros y conductores.',
+        expo: 'Integro funciones del teléfono como la ubicación y preparo las versiones para iOS y Android.',
+        tauri: 'Llevo interfaces web como el CRM de RideNow al escritorio.',
+        node: 'Ejecuto JavaScript en el servidor para conectar aplicaciones con servicios externos.',
+        postgres: 'Modelo datos relacionados y los consulto con SQL.',
+        firebase:
+          'Conecto actualizaciones en tiempo real y notificaciones para que los conductores reciban ofertas de viaje.',
+        firestore:
+          'Guardo los datos de usuarios y viajes en documentos que la app y el CRM pueden consultar.',
+        functions: 'Proceso eventos de viaje y coordino el envío de solicitudes a los conductores.',
+        antigravity: 'Un entorno de desarrollo que reúne el editor y los agentes de programación.',
+        codex: 'Un agente para explorar un repositorio, modificar código y ejecutar pruebas.',
+        claude_code:
+          'Un asistente de programación para analizar y editar un proyecto desde la terminal.',
+        gentle_shell: 'Mi espacio de terminal para trabajar con proyectos y herramientas de IA.',
+      },
       stack_intro:
-        'Cómo construyo un producto, desde la interfaz hasta los datos que la sostienen.',
+        'Las herramientas que uso para crear aplicaciones, conectar servicios y programar con IA.',
       languages:
         'Uso TypeScript para describir los datos que comparten la aplicación y sus servicios, como los estados por los que pasa un viaje.',
       interfaces:
@@ -729,6 +794,7 @@ export const messages = {
       story:
         'En Venezuela trabajé para empresas creando piezas para redes sociales, identidades corporativas y packaging. Allí aprendí a preguntarme qué debería ver primero una persona. Hoy me hago la misma pregunta al diseñar una pantalla para un conductor que tiene segundos para elegir un viaje. Pasé al desarrollo web como freelance, me formé en desarrollo full stack en SoyHenry y en 2023 me incorporé a Ride Now Taxis.',
       technologies: 'Mi stack',
+      ai: 'Desarrollo con IA',
       interfaces: 'Web, móvil y escritorio',
       services: 'Servicios y datos',
       languages: 'Lenguajes',

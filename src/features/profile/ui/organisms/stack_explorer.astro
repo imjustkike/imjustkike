@@ -1,0 +1,271 @@
+---
+import type { Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
+
+import { profile, stack_groups } from '../../data/profile'
+import TechnologyList from '../molecules/technology_list.astro'
+
+interface Props {
+  labels: Messages['profile']
+  pages: Messages['pages']
+}
+const { labels, pages } = Astro.props
+---
+
+<header class="intro">
+  <div>
+    <h1 class="display" id="stack">{labels.technologies}<span aria-hidden="true">.</span></h1>
+    <p>{pages.stack_intro}</p>
+    <nav aria-labelledby="stack">
+      {
+        stack_groups.map((key, i) => (
+          <a href={'#' + key}>
+            <span class="micro">0{i + 1}</span>
+            {labels[key]}
+            <Icon name="north_east" size={18} />
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+  <div class="diagram" aria-hidden="true">
+    <svg
+      viewBox="0 0 540 440"
+      fill="none"
+      stroke="currentColor"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <defs>
+        <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"
+          ><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle></pattern
+        >
+        <path
+          id="board"
+          d="M-148-6 -12-77Q0-83 12-77L148-6Q160 0 148 6L12 77Q0 83-12 77L-148 6Q-160 0-148-6Z"
+        ></path>
+      </defs>
+      <rect width="540" height="440" fill="url(#grid)" opacity=".18" stroke="none"></rect>
+      <g opacity=".6" stroke-dasharray="3 6">
+        <path d="M36 116 482 349M36 349 482 116M270 12V428M115 98V341M425 98V341"></path>
+      </g>
+      {
+        stack_groups.map((key, i) => (
+          <g transform={'translate(270 ' + (328 - i * 73) + ')'}>
+            <g class:list={['layer', key]} style={{ '--delay': i * 110 + 'ms' }}>
+              <path
+                d="M-154 0v15q0 4 6 7l136 71q12 6 24 0l136-71q6-3 6-7V0"
+                fill="var(--on_mint)"
+                stroke-width="2"
+              />
+              <use href="#board" fill="var(--on_mint)" stroke-width="2" />
+              <use
+                href="#board"
+                transform="scale(.89)"
+                fill="currentColor"
+                fill-opacity=".09"
+                opacity=".8"
+              />
+              <path d="M-122 27 -89 44M-80 49 -68 55" stroke-width="3" />
+              {[0, 1, 2].map((n) => (
+                <circle cx={123 - n * 10} cy={27 + n * 5.2} r="2" fill="currentColor" />
+              ))}
+              <path d="M158 0h24l24-24h25" stroke-width="1.5" />
+              <circle cx="231" cy="-24" r="3" fill="currentColor" />
+              <text x="202" y="-35" fill="currentColor" stroke="none" class="micro">
+                0{i + 1}
+              </text>
+              {i === 3 && (
+                <g transform="scale(1 .65)" stroke-width="5">
+                  <path d="m-39-29-35 29 35 29M39-29 74 0 39 29M15-48-15 48" />
+                </g>
+              )}
+            </g>
+          </g>
+        ))
+      }
+      <path class="wire" pathLength="1" d="M116 328H66L38 300V137L66 109H116" stroke-width="2"
+      ></path>
+      <g fill="currentColor"
+        ><circle cx="66" cy="328" r="4"></circle><circle cx="38" cy="219" r="4"></circle><circle
+          cx="66"
+          cy="109"
+          r="4"></circle></g
+      >
+    </svg>
+  </div>
+</header>
+{
+  stack_groups.map((key, i) => (
+    <section id={key} aria-labelledby={key + '_title'} data-tool-group>
+      <div>
+        <span class="micro">
+          0{i + 1} / 0{stack_groups.length}
+        </span>
+        <h2 id={key + '_title'}>{labels[key]}</h2>
+        <p>{pages[key]}</p>
+      </div>
+      <TechnologyList
+        technologies={profile.stack[key]}
+        label={labels[key]}
+        notes={pages.tool_notes}
+      />
+    </section>
+  ))
+}
+<style>
+  .intro,
+  section {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: 7%;
+    padding: clamp(3rem, 5vw, 6rem) var(--gutter);
+  }
+  .intro {
+    align-items: center;
+    grid-template-columns: 44% 1fr;
+  }
+  .intro span,
+  section span {
+    color: var(--accent);
+  }
+  p {
+    font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+    margin-top: 1rem;
+    max-width: 38ch;
+  }
+  nav {
+    margin-top: 2rem;
+    max-width: 32rem;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    border-top: 1px solid var(--line);
+    padding: 0.95rem 0;
+    font-weight: 600;
+    font-size: clamp(1rem, 1.45vw, 1.4rem);
+    letter-spacing: -0.02em;
+  }
+  nav a:is(:hover, :focus-visible) {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  nav :global(.icon) {
+    margin-left: auto;
+    transform: rotate(135deg);
+  }
+  .diagram,
+  #ai {
+    background: var(--on_mint);
+    color: var(--mint);
+  }
+  .diagram {
+    border-radius: 1.6rem;
+    overflow: clip;
+  }
+  svg {
+    display: block;
+    width: 100%;
+  }
+  .layer {
+    opacity: 0.68;
+  }
+  .ai {
+    opacity: 1;
+  }
+  .intro:has(a[href='#languages']:is(:hover, :focus-visible)) .languages,
+  .intro:has(a[href='#interfaces']:is(:hover, :focus-visible)) .interfaces,
+  .intro:has(a[href='#services']:is(:hover, :focus-visible)) .services,
+  .intro:has(a[href='#ai']:is(:hover, :focus-visible)) .ai {
+    opacity: 1;
+    color: white;
+  }
+  section {
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    margin-top: 0.35em;
+    font-size: clamp(2rem, 3.8vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  section p {
+    color: var(--muted);
+  }
+  #ai {
+    --line: color-mix(in srgb, var(--mint) 40%, transparent);
+  }
+  #ai span,
+  #ai p {
+    color: inherit;
+  }
+  @media (max-width: 50rem) {
+    .intro,
+    section {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .diagram {
+      width: min(100%, 26rem);
+      justify-self: center;
+    }
+    nav,
+    p {
+      max-width: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .layer {
+      animation: assemble 0.85s var(--delay) cubic-bezier(0.2, 1, 0.3, 1) backwards;
+      transition:
+        color 0.3s,
+        opacity 0.3s,
+        transform 0.45s;
+    }
+    .wire {
+      stroke-dasharray: 1;
+      animation: draw 1.2s ease-out;
+    }
+    nav :global(.icon) {
+      transition: transform 0.35s ease;
+    }
+    nav a:is(:hover, :focus-visible) :global(.icon) {
+      transform: translateY(3px) rotate(135deg);
+    }
+    .intro:has(a[href='#languages']:is(:hover, :focus-visible)) .languages,
+    .intro:has(a[href='#interfaces']:is(:hover, :focus-visible)) .interfaces,
+    .intro:has(a[href='#services']:is(:hover, :focus-visible)) .services,
+    .intro:has(a[href='#ai']:is(:hover, :focus-visible)) .ai {
+      transform: translateX(-15px);
+    }
+  }
+  @keyframes assemble {
+    from {
+      opacity: 0;
+      transform: translateY(-60px);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+</style>
+<script>
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.setAttribute('data-arrived', '')
+        observer.unobserve(entry.target)
+      }
+    })
+    document.querySelectorAll('[data-tool-group] ul').forEach((list) => observer.observe(list))
+  }
+</script>

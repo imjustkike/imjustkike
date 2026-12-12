@@ -1,29 +1,197 @@
 ---
-import Tag from '@shared/ui/atoms/tag.astro'
+import type { Messages } from '@shared/i18n/messages'
+
+import type { Technology } from '../../data/profile'
 
 interface Props {
   label: string
-  technologies: readonly string[]
+  technologies: readonly Technology[]
+  notes?: Messages['pages']['tool_notes']
 }
+const { label, technologies, notes } = Astro.props
 ---
 
-<ul aria-label={Astro.props.label}>
+<ul class:list={{ expanded: !!notes }} aria-label={label}>
   {
-    Astro.props.technologies.map((label) => (
-      <li>
-        <Tag label={label} />
-      </li>
-    ))
+    technologies.map((tool, index) => {
+      const logo = <img src={'/stack/' + tool.logo} width="36" height="36" alt="" loading="lazy" />
+      return (
+        <li style={{ '--delay': index * 65 + 'ms' }}>
+          {notes ? (
+            <details>
+              <summary>
+                {logo}
+                {tool.name}
+                <span aria-hidden="true" />
+              </summary>
+              <p>{notes[tool.id]}</p>
+            </details>
+          ) : (
+            <div>
+              {logo}
+              {tool.name}
+            </div>
+          )}
+        </li>
+      )
+    })
   }
 </ul>
-
 <style>
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.55rem;
     list-style: none;
-    margin: 0.75rem 0 0;
     padding: 0;
+    margin: 0.85rem 0 0;
+  }
+  li {
+    min-width: 0;
+  }
+  div,
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    line-height: 1.2;
+  }
+  div,
+  details {
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+  div {
+    padding: 0.38rem 0.85rem 0.38rem 0.45rem;
+    border-radius: 2rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  img {
+    width: 1.8rem;
+    height: 1.8rem;
+    object-fit: contain;
+    flex: none;
+    border-radius: 25%;
+    background: #fff;
+    padding: 0.2rem;
+  }
+  .expanded {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    margin: 0;
+    gap: 0.8rem;
+  }
+  summary {
+    cursor: pointer;
+    padding: 1rem;
+    font-size: clamp(1rem, 1.35vw, 1.32rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    list-style: none;
+    border-radius: inherit;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary img {
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0.38rem;
+  }
+  span {
+    margin-left: auto;
+    position: relative;
+    width: 0.9rem;
+    flex: none;
+  }
+  span::before,
+  span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    height: 2px;
+    background: currentColor;
+  }
+  span::after {
+    transform: rotate(90deg);
+  }
+  details[open] span::after {
+    transform: rotate(0);
+  }
+  details[open],
+  details:hover {
+    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+  }
+  p {
+    margin: 0;
+    padding: 0 1.15rem 1.25rem;
+    font-size: 1.02rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  @media (max-width: 62rem) {
+    summary {
+      padding: 0.8rem;
+      gap: 0.5rem;
+    }
+    summary img {
+      width: 2.35rem;
+      height: 2.35rem;
+    }
+  }
+  @media (max-width: 36rem) {
+    .expanded {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    span::after,
+    img,
+    details {
+      transition:
+        transform 0.32s ease,
+        background-color 0.28s,
+        border-color 0.28s;
+    }
+    summary:is(:hover, :focus-visible) img,
+    div:hover img {
+      transform: translateY(-2px) rotate(-6deg);
+    }
+    details[open] p {
+      animation: unfold 0.35s ease-out;
+    }
+    :global([data-arrived]) li {
+      animation: arrive 0.58s var(--delay) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+      details {
+        interpolate-size: allow-keywords;
+      }
+      details::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 0.32s ease,
+          content-visibility 0.32s allow-discrete;
+      }
+      details[open]::details-content {
+        height: auto;
+      }
+    }
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      transform: translateY(-0.35rem);
+    }
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(1.25rem);
+      opacity: 0.2;
+    }
   }
 </style>

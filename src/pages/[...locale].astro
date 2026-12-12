@@ -4,7 +4,14 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import { ContactBar, contact } from '@features/contact'
 import { GithubInsights, fetch_insights, fetch_calendar, username } from '@features/github'
 import { LandingMotion } from '@features/landing'
-import { Expertise, Questions, ProfileHero, ProfileStory, profile } from '@features/profile'
+import {
+  Expertise,
+  Questions,
+  ProfileHero,
+  ProfileStory,
+  StackExplorer,
+  profile,
+} from '@features/profile'
 import { SelectedWork, ProjectStory, projects } from '@features/work'
 import SiteLayout from '@layouts/site_layout.astro'
 import { languages, messages, type Locale } from '@shared/i18n/messages'
@@ -55,7 +62,9 @@ const person = {
   name: profile.name,
   jobTitle: labels.profile.role,
   sameAs: contact.links.map((link) => link.url),
-  knowsAbout: Object.values(profile.stack).flat(),
+  knowsAbout: Object.values(profile.stack)
+    .flat()
+    .map((tool) => tool.name),
   image: new URL('/images/kike.png', Astro.site).href,
 }
 const structured_data = project
@@ -94,7 +103,7 @@ const structured_data = project
         <ProjectStory id={project.id} labels={labels.work} pages={labels.pages} locale={locale} />
       ) : (
         <>
-          {section && section !== 'about' && (
+          {section && section !== 'about' && section !== 'stack' && (
             <div class="page_heading">
               <h1 class="display">{heading}</h1>
               <p>{description}</p>
@@ -115,7 +124,8 @@ const structured_data = project
               paths={['work/ridenow', 'work/pm', 'stack']}
             />
           )}
-          {(!section || section === 'about' || section === 'stack') && (
+          {section === 'stack' && <StackExplorer labels={labels.profile} pages={labels.pages} />}
+          {(!section || section === 'about') && (
             <ProfileStory
               heading={heading}
               labels={labels.profile}

@@ -276,6 +276,31 @@ test('both homepages and biographies reflect graphic design work', () => {
   }
 })
 
+test('the stack lists local logos and localized notes for all four tool groups', () => {
+  for (const prefix of ['/', '/es/']) {
+    const home = readFileSync('dist' + prefix + 'index.html', 'utf8')
+    const html = readFileSync('dist' + prefix + 'stack/index.html', 'utf8')
+    const groups = ['languages', 'interfaces', 'services', 'ai']
+    for (const id of groups) {
+      assert.ok(html.includes('href="#' + id + '"'))
+      assert.ok(html.includes('id="' + id + '_title"'))
+    }
+    const cards = html.match(/<details[^>]*>.*?<\/details>/gs) ?? []
+    assert.equal(cards.length, 15)
+    for (const card of cards) {
+      const asset = card.match(/src="(\/stack\/[^"]+)"/)?.[1]
+      assert.ok(asset && home.includes('src="' + asset + '"'))
+      assert.ok(readFileSync('dist' + asset).length > 0)
+      assert.match(card, /<p[^>]*>[^<]+<\/p>/)
+    }
+    const ai = html.match(/<section id="ai".*?<\/section>/s)?.[0]
+    assert.ok(ai?.includes(prefix === '/' ? 'AI-assisted development' : 'Desarrollo con IA'))
+    for (const name of ['Antigravity', 'Codex', 'Claude Code', 'Gentle Shell']) {
+      assert.ok(home.includes(name) && ai.includes(name))
+    }
+  }
+})
+
 test('career milestones and project links follow the selected language', () => {
   for (const prefix of ['/', '/es/']) {
     const html = readFileSync('dist' + prefix + 'about/index.html', 'utf8')
