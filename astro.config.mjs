@@ -47,6 +47,24 @@ const index_pages = {
 export default defineConfig({
   site,
   output: 'static',
+  // Inline the small shared stylesheet, keep larger bundles cacheable.
+  vite: { build: { assetsInlineLimit: 8192 } },
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "base-uri 'none'",
+        "object-src 'none'",
+        "form-action 'self' mailto:",
+        "img-src 'self' data:",
+        "connect-src 'self' https://api.github.com https://github-contributions-api.jogruber.de",
+      ],
+      scriptDirective: { strictDynamic: true },
+      styleDirective: {
+        resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }],
+      },
+    },
+  },
   integrations: [react(), index_pages],
   i18n: {
     defaultLocale: default_locale,

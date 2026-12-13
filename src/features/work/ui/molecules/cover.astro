@@ -7,14 +7,19 @@ interface Props {
 }
 const { id, is_featured = false } = Astro.props
 const brands = {
-  ridenow: { background: '#ffcf25', signature: 'dark', width: '59%' },
-  pm: { background: '#14213d', signature: 'light', width: '64%' },
-  quikfixs: { background: '#ffd02a', signature: 'dark', width: '53%' },
+  ridenow: { background: '#ffcf25', signature: 'dark', width: '59%', dimensions: [362, 61] },
+  pm: { background: '#14213d', signature: 'light', width: '64%', dimensions: [860, 173] },
+  quikfixs: { background: '#ffd02a', signature: 'dark', width: '53%', dimensions: [195, 48] },
 } as const satisfies Record<
   ProjectId,
-  { background: string; signature: 'light' | 'dark'; width: string }
+  {
+    background: string
+    signature: 'light' | 'dark'
+    width: string
+    dimensions: readonly [number, number]
+  }
 >
-const { background, signature, width } = brands[id]
+const { background, signature, width, dimensions } = brands[id]
 const loading = is_featured ? 'eager' : 'lazy'
 ---
 
@@ -23,8 +28,23 @@ const loading = is_featured ? 'eager' : 'lazy'
   aria-hidden="true"
   style={{ background, color: signature === 'dark' ? '#0d0d0e' : '#f5f5f5' }}
 >
-  <img class="pattern" src={'/brand/' + id + '_pattern.svg'} loading={loading} alt="" />
-  <img class="brand" src={'/brand/' + id + '.svg'} style={{ width }} loading={loading} alt="" />
+  <img
+    class="pattern"
+    width="600"
+    height="400"
+    src={'/brand/' + id + '_pattern.svg'}
+    loading={loading}
+    alt=""
+  />
+  <img
+    class="brand"
+    width={dimensions[0]}
+    height={dimensions[1]}
+    src={'/brand/' + id + '.svg'}
+    style={{ width }}
+    loading={loading}
+    alt=""
+  />
   <span
     >dev by <img
       src={'/brand/logo_' + signature + '.svg'}

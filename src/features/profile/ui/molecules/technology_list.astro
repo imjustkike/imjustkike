@@ -14,7 +14,26 @@ const { label, technologies, notes } = Astro.props
 <ul class:list={{ expanded: !!notes }} aria-label={label}>
   {
     technologies.map((tool, index) => {
-      const logo = <img src={'/stack/' + tool.logo} width="36" height="36" alt="" loading="lazy" />
+      const raster = tool.logo.endsWith('.png')
+      const base = '/stack/' + tool.id
+      const logo = (
+        <img
+          src={raster ? base + '_36.webp' : '/stack/' + tool.logo}
+          srcset={
+            raster
+              ? [24, 36, 48, 72, 108]
+                  .map((width) => base + '_' + width + '.webp ' + width + 'w')
+                  .join(', ')
+              : undefined
+          }
+          sizes={raster ? (notes ? '(max-width: 62rem) 1.59rem, 2.14rem' : '1.4rem') : undefined}
+          width="36"
+          height="36"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      )
       return (
         <li style={{ '--delay': index * 65 + 'ms' }}>
           {notes ? (

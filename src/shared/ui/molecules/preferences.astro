@@ -27,7 +27,7 @@ const labels = messages[locale]
     ))
   }
 </nav>
-<label hidden id="theme_control">
+<label data-pending id="theme_control">
   <span aria-hidden="true"></span>
   <select id="theme_picker" aria-label={labels.theme}>
     <option value="system">{labels.themes.system}</option>
@@ -45,7 +45,7 @@ const labels = messages[locale]
   if (picker && control) {
     const root = document.documentElement
     picker.value = root.dataset.theme ?? 'system'
-    control.removeAttribute('hidden')
+    control.removeAttribute('data-pending')
     picker.addEventListener('change', () => {
       if (picker.value === 'system') delete root.dataset.theme
       else root.dataset.theme = picker.value
@@ -105,10 +105,12 @@ const labels = messages[locale]
     border: 1px solid var(--line);
     color: var(--ink);
     border-radius: 2rem;
-  }
-  label:not([hidden]) {
     display: flex;
     align-items: center;
+  }
+  /* Reserve the native select's intrinsic width before initialization. */
+  label[data-pending] {
+    visibility: hidden;
   }
   label:after {
     content: '';

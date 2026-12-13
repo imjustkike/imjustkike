@@ -18,6 +18,8 @@
       }
     }
     preference.addEventListener('change', sync_motion)
-    void sync_motion()
+    // Keep GSAP out of the initial render path.
+    if (document.readyState === 'complete') void sync_motion()
+    else window.addEventListener('load', sync_motion, { once: true })
   }
 </script>

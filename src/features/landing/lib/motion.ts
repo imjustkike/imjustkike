@@ -65,21 +65,6 @@ function animate_portrait(hero: HTMLElement, signal: AbortSignal) {
     { once: true },
   )
   if (window.scrollY === 0 && !location.hash) {
-    gsap.from(hero.querySelectorAll('.word'), {
-      yPercent: 16,
-      rotation: 1.5,
-      stagger: 0.09,
-      duration: 0.7,
-      ease: 'power3.out',
-      clearProps: 'transform',
-    })
-    gsap.from(poster, {
-      rotation: -6,
-      scale: 0.95,
-      duration: 0.8,
-      ease: 'power3.out',
-      clearProps: 'transform',
-    })
     orbit.play()
   } else orbit.progress(1)
 

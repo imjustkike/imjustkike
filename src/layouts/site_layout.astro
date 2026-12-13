@@ -2,6 +2,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n'
 
 import { languages, type Locale } from '@shared/i18n/messages'
+import { portrait_srcset, hero_sizes, bio_sizes } from '@shared/portrait'
 import { themes, theme_styles } from '@shared/themes/registry'
 import '@shared/styles/global.css'
 
@@ -40,6 +41,8 @@ const cover = new URL(image, Astro.site).href
           as="image"
           type="image/webp"
           href="/images/kike.webp"
+          imagesrcset={portrait_srcset}
+          imagesizes={path ? bio_sizes : hero_sizes}
           fetchpriority="high"
         />
       )

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import test from 'node:test'
@@ -432,7 +433,10 @@ test('only landing pages opt into lazy motion and expose a localized replay cont
       'work/ridenow',
     ]) {
       const other = readFileSync('dist' + base + path + '/index.html', 'utf8')
-      assert.ok(!other.includes('data-landing-motion') && !other.includes(script))
+      // Astro lists every chunk in the CSP integrity map. Only src/href load it.
+      assert.ok(!other.includes('data-landing-motion'))
+      assert.ok(!other.includes('src="' + script + '"'))
+      assert.ok(!other.includes('href="' + script + '"'))
     }
   }
 })
@@ -538,5 +542,54 @@ test('portrait hero keeps its layout across browser toolbar height changes', () 
   for (const rule of rules) {
     const query = rule.split('{')[0]
     if (query.includes('height')) assert.match(query, /orientation:\s*landscape/)
+  }
+})
+
+test('all pages reserve image space and preload the same portrait candidates they render', () => {
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
+  for (const [, url] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
+    const html = readFileSync('dist' + new URL(url).pathname + 'index.html', 'utf8')
+    for (const [img] of html.matchAll(/<img\b[^>]*>/g)) {
+      assert.match(img, / width="[1-9]\d*"/)
+      assert.match(img, / height="[1-9]\d*"/)
+      const candidates = img.match(/ srcset="([^"]+)"/)?.[1]
+      if (img.includes('/images/kike.webp')) {
+        assert.match(candidates, /768w, .*1536w/)
+        assert.ok(html.includes('imagesrcset="' + candidates + '"'))
+        assert.ok(html.includes('imagesizes="' + img.match(/ sizes="([^"]+)"/)[1] + '"'))
+      }
+      if (img.includes('/stack/')) assert.doesNotMatch(img, /\.png/)
+      if (!candidates) continue
+      for (const candidate of candidates.split(', ')) {
+        const [path] = candidate.split(' ')
+        const file = readFileSync('dist' + path)
+        assert.equal(file.toString('ascii', 8, 12), 'WEBP')
+        if (path.startsWith('/stack/')) assert.ok(file.length < 4096)
+      }
+    }
+  }
+})
+
+test('CSP authorizes bundled scripts and styles in every language without inline script exceptions', () => {
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
+  for (const [, url] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
+    const html = readFileSync('dist' + new URL(url).pathname + 'index.html', 'utf8')
+    const policy = html.match(/<meta http-equiv="content-security-policy" content="([^"]+)"/)
+    assert.ok(policy)
+    const scripts = policy[1].match(/script-src ([^;]+)/)[1]
+    assert.doesNotMatch(scripts, /unsafe-inline|unsafe-eval/)
+    const body = html.slice(policy.index)
+    const integrity = JSON.parse(
+      body.match(/<script type="importmap">(.*?)<\/script>/s)[1],
+    ).integrity
+    for (const [, tag, attrs, content] of body.matchAll(
+      /<(script|style)([^>]*)>([\s\S]*?)<\/\1>/g,
+    )) {
+      const src = attrs.match(/ src="([^"]+)"/)?.[1]
+      const bytes = src ? readFileSync('dist' + src) : content
+      const hash = 'sha256-' + createHash('sha256').update(bytes).digest('base64')
+      if (src) assert.equal(integrity[src], hash)
+      assert.ok((tag === 'script' ? scripts : policy[1]).includes(hash), url + ' ' + hash)
+    }
   }
 })

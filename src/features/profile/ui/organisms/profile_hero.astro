@@ -1,5 +1,6 @@
 ---
 import type { Messages } from '@shared/i18n/messages'
+import { hero_sizes, portrait_srcset } from '@shared/portrait'
 import { Icon } from '@shared/ui/atoms/icon'
 
 import { profile } from '../../data/profile'
@@ -27,6 +28,8 @@ const [first, last] = profile.name.split(' ')
       <div class="print">
         <img
           src="/images/kike.webp"
+          srcset={portrait_srcset}
+          sizes={hero_sizes}
           loading="eager"
           width="422"
           height="422"
@@ -232,6 +235,25 @@ const [first, last] = profile.name.split(' ')
     font-size: clamp(0.6rem, 0.9vw, 0.84rem);
   }
   @media (prefers-reduced-motion: no-preference) {
+    .word {
+      animation: word_entry 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .word:last-child {
+      animation-delay: 90ms;
+    }
+    .poster {
+      animation: poster_entry 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes word_entry {
+      from {
+        transform: translateY(16%) rotate(1.5deg);
+      }
+    }
+    @keyframes poster_entry {
+      from {
+        transform: rotate(-6deg) scale(0.95);
+      }
+    }
     .seal {
       transition: transform 0.5s;
     }

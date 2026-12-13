@@ -2,6 +2,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n'
 
 import type { Locale, Messages } from '@shared/i18n/messages'
+import { portrait_srcset, bio_sizes } from '@shared/portrait'
 import { Icon } from '@shared/ui/atoms/icon'
 
 import { profile } from '../../data/profile'
@@ -33,6 +34,8 @@ const examples = {
   <div class="portrait" aria-hidden="true">
     <img
       src="/images/kike.webp"
+      srcset={portrait_srcset}
+      sizes={bio_sizes}
       loading="eager"
       width="422"
       height="422"
