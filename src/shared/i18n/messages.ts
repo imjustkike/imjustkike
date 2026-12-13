@@ -27,6 +27,9 @@ export interface Messages {
   }
   github: {
     calendar: string
+    previous_month: string
+    next_month: string
+    year_total: string
     contribution: string
     contributions: string
     inactive: string
@@ -286,6 +289,9 @@ export const messages = {
     github: {
       title: 'On GitHub',
       calendar: 'Contribution history',
+      previous_month: 'Previous month',
+      next_month: 'Next month',
+      year_total: 'Last 12 months',
       contribution: 'contribution',
       contributions: 'contributions',
       inactive: 'No activity',
@@ -755,6 +761,9 @@ export const messages = {
     github: {
       title: 'En GitHub',
       calendar: 'Historial de contribuciones',
+      previous_month: 'Mes anterior',
+      next_month: 'Mes siguiente',
+      year_total: 'Últimos 12 meses',
       contribution: 'contribución',
       contributions: 'contribuciones',
       inactive: 'Sin actividad',

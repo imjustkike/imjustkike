@@ -54,6 +54,7 @@ function theme_css({ scheme, ...colors }: Palette) {
 // The contribution grid uses the same dark surface across all themes.
 const calendar_palette = {
   calendar_surface: 'hsl(125 24% 5%)',
+  calendar_text: '#fff',
   calendar_empty: 'var(--calendar_surface)',
   calendar_outline: 'hsl(125 15% 39%)',
   calendar_low: 'hsl(125 60% 29%)',

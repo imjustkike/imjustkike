@@ -76,3 +76,24 @@ export function cached_calendar(key: string) {
   }
   return null
 }
+
+// A rolling year can start and end partway through the same calendar month.
+export function calendar_month(days: Calendar['days'], current: number, monday_first: boolean) {
+  const selected = days[current]
+  if (!selected) return null
+  const month = selected.date.slice(0, 7)
+  const first = days.findIndex((day) => day.date.startsWith(month))
+  const last = days.findLastIndex((day) => day.date.startsWith(month))
+  const first_day = days[first]
+  if (!first_day) return null
+  const date = new Date(month + '-01')
+  const length = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate()
+  const weekday = date.getUTCDay()
+  const offset = (weekday + (monday_first ? 6 : 0)) % 7
+  const start = offset + Number(first_day.date.slice(-2)) - 1
+  const slots = Array.from({ length: 42 }, (_, slot) => {
+    const index = first + slot - start
+    return index >= first && index <= last ? index : null
+  })
+  return { first, last, slots, date, offset, length }
+}

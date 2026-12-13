@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   parse_calendar,
+  calendar_month,
   band_labels,
   activity_level,
 } from '../src/features/github/data/contributions.ts'
@@ -96,4 +97,33 @@ test('calendar separates inactive days and matches the legend at every threshold
     days.map((day) => day.level),
     [0, 4],
   )
+})
+
+test('monthly view keeps partial months aligned and covers the entire rolling year', () => {
+  const contributions = Array.from({ length: 366 }, (_, index) => ({
+    date: new Date(Date.UTC(2023, 11, 17 + index)).toISOString().slice(0, 10),
+    level: 0,
+    count: 0,
+  }))
+  const { days } = parse_calendar({ contributions }, 0)
+  for (const monday_first of [true, false]) {
+    let index = 0
+    const seen = []
+    while (index < days.length) {
+      const page = calendar_month(days, index, monday_first)
+      assert.equal(page.first, index)
+      assert.equal(page.slots.length, 42)
+      assert.equal(calendar_month(days, page.last, monday_first).first, index)
+      for (const [slot, day] of page.slots.entries()) {
+        if (day === null) continue
+        assert.equal(slot % 7, (new Date(days[day].date).getUTCDay() + (monday_first ? 6 : 0)) % 7)
+        seen.push(day)
+      }
+      index = page.last + 1
+    }
+    assert.deepEqual(
+      seen,
+      days.map((_, i) => i),
+    )
+  }
 })
