@@ -1,7 +1,9 @@
 ---
 import type { Messages } from '@shared/i18n/messages'
+import { Icon } from '@shared/ui/atoms/icon'
 
 import type { Technology } from '../../data/profile'
+import { technology_marks } from '../../data/technology_marks'
 
 interface Props {
   label: string
@@ -14,25 +16,8 @@ const { label, technologies, notes } = Astro.props
 <ul class:list={{ expanded: !!notes }} aria-label={label}>
   {
     technologies.map((tool, index) => {
-      const raster = tool.logo.endsWith('.png')
-      const base = '/stack/' + tool.id
       const logo = (
-        <img
-          src={raster ? base + '_36.webp' : '/stack/' + tool.logo}
-          srcset={
-            raster
-              ? [24, 36, 48, 72, 108]
-                  .map((width) => base + '_' + width + '.webp ' + width + 'w')
-                  .join(', ')
-              : undefined
-          }
-          sizes={raster ? (notes ? '(max-width: 62rem) 1.59rem, 2.14rem' : '1.4rem') : undefined}
-          width="36"
-          height="36"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
+        <Icon drawing={technology_marks[tool.id]} mark={tool.id} size={notes ? 40 : 26} />
       )
       return (
         <li style={{ '--delay': index * 65 + 'ms' }}>
@@ -81,19 +66,16 @@ const { label, technologies, notes } = Astro.props
     border-radius: 1rem;
   }
   div {
-    padding: 0.38rem 0.85rem 0.38rem 0.45rem;
+    padding: 0.38rem 0.85rem 0.38rem 0.65rem;
     border-radius: 2rem;
     font-size: 0.95rem;
     font-weight: 600;
   }
-  img {
+  li :global([data-mark]) {
     width: 1.8rem;
     height: 1.8rem;
-    object-fit: contain;
+    --mark_detail: var(--stack_detail, var(--accent));
     flex: none;
-    border-radius: 25%;
-    background: #fff;
-    padding: 0.2rem;
   }
   .expanded {
     display: grid;
@@ -114,10 +96,9 @@ const { label, technologies, notes } = Astro.props
   summary::-webkit-details-marker {
     display: none;
   }
-  summary img {
+  summary :global([data-mark]) {
     width: 2.9rem;
     height: 2.9rem;
-    padding: 0.38rem;
   }
   span {
     margin-left: auto;
@@ -156,7 +137,7 @@ const { label, technologies, notes } = Astro.props
       padding: 0.8rem;
       gap: 0.5rem;
     }
-    summary img {
+    summary :global([data-mark]) {
       width: 2.35rem;
       height: 2.35rem;
     }
@@ -168,15 +149,15 @@ const { label, technologies, notes } = Astro.props
   }
   @media (prefers-reduced-motion: no-preference) {
     span::after,
-    img,
+    li :global([data-mark]),
     details {
       transition:
         transform 0.32s ease,
         background-color 0.28s,
         border-color 0.28s;
     }
-    summary:is(:hover, :focus-visible) img,
-    div:hover img {
+    summary:is(:hover, :focus-visible) :global([data-mark]),
+    div:hover :global([data-mark]) {
       transform: translateY(-2px) rotate(-6deg);
     }
     details[open] p {

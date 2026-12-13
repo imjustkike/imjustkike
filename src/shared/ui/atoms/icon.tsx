@@ -10,7 +10,42 @@ const paths = {
     'M18.984 21L18.984 6.984L8.016 6.984L8.016 21ZM18.984 5.016Q19.781 5.016 20.391 5.602Q21 6.188 21 6.984L21 21Q21 21.797 20.391 22.406Q19.781 23.016 18.984 23.016L8.016 23.016Q7.219 23.016 6.609 22.406Q6 21.797 6 21L6 6.984Q6 6.188 6.609 5.602Q7.219 5.016 8.016 5.016ZM15.984 0.984L15.984 3L3.984 3L3.984 17.016L2.016 17.016L2.016 3Q2.016 2.203 2.602 1.594Q3.188 0.984 3.984 0.984Z',
 }
 
-export function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: number }) {
+interface IconDrawing {
+  outline: string
+  detail: string
+}
+
+type IconProps = { size?: number } & (
+  { name: keyof typeof paths } | { drawing: IconDrawing; mark: string }
+)
+
+export function Icon(props: IconProps) {
+  const size = props.size ?? 20
+  if ('drawing' in props) {
+    return (
+      <svg
+        className="icon"
+        data-mark={props.mark}
+        aria-hidden="true"
+        focusable="false"
+        width={size}
+        height={size}
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={props.drawing.outline} />
+        <path
+          d={props.drawing.detail}
+          stroke="var(--mark_detail, currentColor)"
+          strokeWidth="2.8"
+        />
+      </svg>
+    )
+  }
   return (
     <svg
       className="icon"
@@ -21,7 +56,7 @@ export function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: num
       viewBox="0 0 24 24"
       fill="currentColor"
     >
-      <path d={paths[name]} />
+      <path d={paths[props.name]} />
     </svg>
   )
 }

@@ -357,7 +357,7 @@ test('contact offers direct email, a localized draft editor and a Madrid postcar
   }
 })
 
-test('the stack lists local logos and localized notes for all four tool groups', () => {
+test('the stack uses distinct transparent SVG marks and localized notes for all four groups', () => {
   for (const prefix of ['/', '/es/']) {
     const home = readFileSync('dist' + prefix + 'index.html', 'utf8')
     const html = readFileSync('dist' + prefix + 'stack/index.html', 'utf8')
@@ -368,12 +368,24 @@ test('the stack lists local logos and localized notes for all four tool groups',
     }
     const cards = html.match(/<details[^>]*>.*?<\/details>/gs) ?? []
     assert.equal(cards.length, 15)
+    const drawings = new Set()
+    const marks = new Set()
     for (const card of cards) {
-      const asset = card.match(/src="(\/stack\/[^"]+)"/)?.[1]
-      assert.ok(asset && home.includes('src="' + asset + '"'))
-      assert.ok(readFileSync('dist' + asset).length > 0)
+      const svg = card.match(/<svg [^>]*data-mark="([^"]+)"[^>]*>.*?<\/svg>/s)
+      assert.ok(svg)
+      assert.ok(home.includes('data-mark="' + svg[1] + '"'))
+      assert.match(svg[0], /aria-hidden="true"/)
+      assert.match(svg[0], /fill="none" stroke="currentColor"/)
+      assert.match(svg[0], /var\(--mark_detail/)
+      assert.doesNotMatch(svg[0], /<image|<rect|<script|<foreignObject/)
+      assert.doesNotMatch(card, /<img\b/)
+      marks.add(svg[1])
+      drawings.add([...svg[0].matchAll(/<path d="([^"]+)"/g)].map(([, path]) => path).join(' '))
       assert.match(card, /<p[^>]*>[^<]+<\/p>/)
     }
+    assert.equal(marks.size, 15)
+    assert.equal(drawings.size, 15)
+    assert.doesNotMatch(home, /<img[^>]*src="\/stack\//)
     const ai = html.match(/<section id="ai".*?<\/section>/s)?.[0]
     assert.ok(ai?.includes(prefix === '/' ? 'AI-assisted development' : 'Desarrollo con IA'))
     for (const name of ['Antigravity', 'Codex', 'Claude Code', 'Gentle Shell']) {
@@ -558,13 +570,11 @@ test('all pages reserve image space and preload the same portrait candidates the
         assert.ok(html.includes('imagesrcset="' + candidates + '"'))
         assert.ok(html.includes('imagesizes="' + img.match(/ sizes="([^"]+)"/)[1] + '"'))
       }
-      if (img.includes('/stack/')) assert.doesNotMatch(img, /\.png/)
       if (!candidates) continue
       for (const candidate of candidates.split(', ')) {
         const [path] = candidate.split(' ')
         const file = readFileSync('dist' + path)
         assert.equal(file.toString('ascii', 8, 12), 'WEBP')
-        if (path.startsWith('/stack/')) assert.ok(file.length < 4096)
       }
     }
   }
