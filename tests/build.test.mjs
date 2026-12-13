@@ -593,3 +593,15 @@ test('CSP authorizes bundled scripts and styles in every language without inline
     }
   }
 })
+
+test('production CSS keeps reading progress tied to root scroll', () => {
+  const html = readFileSync('dist/index.html', 'utf8')
+  const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
+    .map(([, file]) => readFileSync('dist' + file, 'utf8'))
+    .join('\n')
+  const bar = css.match(/body::?before\s*\{([^{}]*\bread_progress\b[^{}]*)\}/)?.[1]
+  assert.ok(bar)
+  assert.match(bar, /animation-timeline:\s*scroll\(root\)/)
+  assert.doesNotMatch(bar, /animation:[^;]*scroll\(/)
+  assert.match(bar, /scale:\s*0 1/)
+})

@@ -120,7 +120,7 @@ a:hover {
   .text_link:hover {
     translate: 0 -0.15rem;
   }
-  @supports (animation-timeline: scroll()) {
+  @supports (animation-timeline: scroll(root)) {
     body:before {
       content: '';
       position: fixed;
@@ -130,7 +130,12 @@ a:hover {
       z-index: 20;
       transform-origin: left;
       pointer-events: none;
-      animation: read_progress linear both;
+      scale: 0 1;
+      /* Keep scroll(root) out of the animation shorthand in production. */
+      animation-name: read_progress;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
     }
     @keyframes read_progress {
