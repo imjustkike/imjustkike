@@ -1,6 +1,6 @@
 ---
 import type { Messages } from '@shared/i18n/messages'
-import { hero_sizes, portrait_srcset } from '@shared/portrait'
+import { hero_sizes, hero_src, hero_srcset } from '@shared/portrait'
 import { Icon } from '@shared/ui/atoms/icon'
 
 import { profile } from '../../data/profile'
@@ -9,358 +9,477 @@ interface Props {
   labels: Messages['profile']
 }
 const { labels } = Astro.props
+const halo_text = (profile.name.toUpperCase() + ' ✳ ' + labels.role.toUpperCase() + ' ✳ ').repeat(2)
 const [first, last] = profile.name.split(' ')
 ---
 
 <section data-motion="hero" class="hero" aria-labelledby="name">
-  <div class="intro">
-    <p class="micro role">{labels.role}</p>
-    <h1 id="name">
-      <span class="word">{first}</span>{' '}<br /><span class="word"
-        >{last}<span class="period">.</span></span
-      >
-    </h1>
-    <p class="bio">{labels.introduction}</p>
-    <a class="jump" href="#work">{labels.explore}<Icon name="north_east" size={22} /></a>
-  </div>
-  <figure>
-    <div class="poster">
-      <div class="print">
-        <img
-          src="/images/kike.webp"
-          srcset={portrait_srcset}
-          sizes={hero_sizes}
-          loading="eager"
-          width="422"
-          height="422"
-          fetchpriority="high"
-          alt={profile.name}
-        />
-      </div>
-      <svg class="orbit" viewBox="0 0 540 430" aria-hidden="true">
+  <div class="canvas">
+    <svg
+      class="edition"
+      viewBox="0 0 300 210"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      fill="currentColor"
+    >
+      <g transform="translate(84 8) skewX(-22)">
         <path
-          d="M92 256C-35 365 71 414 325 297S591 69 440 118"
-          fill="none"
-          stroke="var(--mint)"
-          stroke-width="8"
-          stroke-linecap="round"></path>
+          fill-rule="evenodd"
+          d="M75 0C118 0 138 39 138 89C138 153 104 202 61 202C18 202 0 164 0 114C0 49 34 0 75 0ZM77 4C45 4 29 77 29 138C29 175 39 198 60 198C92 198 109 122 109 62C109 24 98 4 77 4Z"
+        ></path>
         <path
-          d="M91 263C-33 373 71 420 330 302S585 80 436 124"
-          fill="none"
-          stroke="var(--on_mint)"
-          stroke-width="2"></path>
-        <path
-          d="m454 193 8 24 24 8-24 8-8 24-8-24-24-8 24-8Z"
-          fill="var(--paper)"
-          stroke="var(--on_mint)"
-          stroke-width="2"></path>
-        <circle
-          data-satellite
-          cx="0"
-          cy="0"
-          r="10"
-          fill="var(--mint)"
-          stroke="var(--on_mint)"
-          stroke-width="2"
-          opacity="0"></circle>
-      </svg>
-      <div class="seal">
-        <span aria-hidden="true">&lt;/&gt;</span><button
-          type="button"
-          hidden
-          aria-label={labels.replay}
-          title={labels.replay}>&lt;/&gt;</button
-        >
+          d="M220 0H224L202 174Q199 195 232 195L231 199H120L121 195Q167 195 170 174L188 35Q164 47 141 51L141 47Q185 35 220 0Z"
+        ></path>
+      </g>
+    </svg>
+    <div class="portrait">
+      <img
+        src={hero_src}
+        srcset={hero_srcset}
+        sizes={hero_sizes}
+        loading="eager"
+        width="640"
+        height="800"
+        fetchpriority="high"
+        alt={labels.portrait_alt}
+      />
+      <div class="reflection" aria-hidden="true"></div>
+      <div class="halo" aria-hidden="true">
+        <div class="ring">
+          {
+            Array.from(halo_text, (letter, index) => (
+              <span style={{ '--angle': (360 * index) / halo_text.length + 'deg' }}>{letter}</span>
+            ))
+          }
+        </div>
       </div>
     </div>
-    <figcaption class="micro">
-      <span>+ {labels.location}</span><span>40°25′ N &nbsp; 03°42′ W</span>
-    </figcaption>
-  </figure>
+    <h1 id="name"><span>{first}</span>{' '}<span>{last}</span></h1>
+    <p class="role" role="group" aria-label={labels.role}>
+      <span aria-hidden="true">Full</span><i aria-hidden="true">{labels.profession}</i><span
+        aria-hidden="true">Stack</span
+      >
+    </p>
+    <div class="notes">
+      <div class="etching">
+        <svg
+          viewBox="-80 -50 160 100"
+          fill="none"
+          stroke="currentColor"
+          stroke-width=".75"
+          aria-hidden="true"
+        >
+          {
+            Array.from({ length: 48 }, (_, index) => {
+              const angle = (index * Math.PI) / 24
+              const x = 49 * Math.cos(angle)
+              const y = 21 * Math.sin(2 * angle)
+              const tilt =
+                (Math.atan2(42 * Math.cos(2 * angle), -49 * Math.sin(angle)) * 180) / Math.PI
+              return (
+                <ellipse cx={x} cy={y} rx="10" ry="19" transform={`rotate(${tilt} ${x} ${y})`} />
+              )
+            })
+          }
+        </svg>
+        <button type="button" hidden aria-label={labels.replay} title={labels.replay}></button>
+      </div>
+      <p class="bio">
+        {labels.introduction[0]}{' '}
+        <em>{labels.introduction[1]}</em>{' '}
+        <span>{labels.detail}</span>
+      </p>
+    </div>
+    <p class="location">{labels.location}<span>40°25′ N<br />— 03°42′ W</span></p>
+    <a class="ticket" href="#work">
+      <span class="action">{labels.explore}<Icon name="north_east" size={20} /></span>
+      <span class="stub" aria-hidden="true"><span>№ 01</span><span class="barcode"></span></span>
+    </a>
+  </div>
 </section>
 <style>
   .hero {
-    display: grid;
-    grid-template-columns: 1.13fr 1fr;
-    align-items: center;
-    gap: 3%;
     --available: calc(100svh - var(--header_size));
-    min-height: var(--available);
-    padding: clamp(0.65rem, 3svh, 3rem) var(--gutter);
+    --display: 'Bodoni 72', Didot, 'Times New Roman', serif;
+    background: light-dark(#f8f5ee, var(--paper));
     overflow: clip;
   }
-  .role {
-    display: flex;
-    align-items: center;
-    gap: 0.8em;
-  }
-  .role:before {
-    content: '';
-    width: 0.85em;
-    height: 0.85em;
-    background: var(--mint);
-    border: 1px solid var(--ink);
-    border-radius: 50%;
-  }
-  h1 {
-    font-size: min(13.9vw, 13.4rem, max(3.5rem, calc((var(--available) - 16rem) / 2.15)));
-    letter-spacing: -0.045em;
-    line-height: 0.88;
-    margin: 0.19em 0 0.17em -0.052em;
-  }
-  h1 .period {
-    color: var(--mint);
-    -webkit-text-stroke: 1.5px var(--ink);
-  }
-  .bio {
-    font-size: clamp(1.1rem, min(1.66vw, 3svh), 1.65rem);
-    max-width: 34ch;
-    line-height: 1.32;
-    letter-spacing: -0.032em;
-    text-wrap: pretty;
-  }
-  .jump {
-    display: inline-flex;
-    align-items: center;
-    gap: 1.8rem;
-    margin-top: 1.65rem;
-    border-radius: 4rem;
-    padding: 1rem 1.4rem;
-    background: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
-  }
-  .jump:hover {
-    background: var(--mint);
-    color: var(--on_mint);
-    text-decoration: none;
-  }
-  .jump :global(svg) {
-    transform: rotate(135deg);
-  }
-  .jump:focus-visible {
-    outline-color: var(--ink);
-  }
-  figure {
-    width: min(96%, calc(var(--available) * 0.78));
-    margin: 0 auto;
-    transform: rotate(4deg);
-  }
-  .poster {
+  .canvas {
     position: relative;
-    aspect-ratio: 1/1.05;
     isolation: isolate;
+    container-type: inline-size;
+    width: min(100%, 100rem);
+    height: clamp(min(49vw, 49rem), var(--available), min(64vw, 64rem));
+    margin: auto;
   }
-  .print {
+  .edition {
+    display: none;
+  }
+  @media (max-width: 48rem) and (orientation: portrait) {
+    .edition {
+      display: block;
+      position: absolute;
+      top: -7cqw;
+      right: -10%;
+      width: 91%;
+      height: clamp(47cqw, calc(100% - 116cqw), 74cqw);
+      pointer-events: none;
+      color: var(--accent);
+      opacity: 0.19;
+    }
+  }
+  .portrait {
     position: absolute;
-    inset: 8% 0 0;
-    background: var(--mint);
-    overflow: clip;
+    height: 93%;
+    aspect-ratio: 4/5;
+    container-type: inline-size;
+    width: auto;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+    transform-origin: bottom;
+    transform-style: preserve-3d;
   }
-  img {
-    width: 127%;
+  .portrait img {
+    /* The transparent portrait separates the front and back of the ring. */
+    transform: translateZ(0);
+    display: block;
+    width: 100%;
     height: auto;
-    position: absolute;
-    bottom: -31%;
-    left: -13%;
-    filter: grayscale(1) contrast(1.24);
-    transform: rotate(-4deg);
   }
-  .print:after {
-    content: '';
+  .halo,
+  .reflection {
     position: absolute;
+    pointer-events: none;
+  }
+  .reflection {
     inset: 0;
-    background: radial-gradient(var(--on_mint) 0.65px, transparent 0.9px) 0 0/3px 3px;
-    opacity: 0.29;
+    background: radial-gradient(
+      ellipse 32% 6% at 46% 7%,
+      color-mix(in srgb, var(--mint) 30%, transparent),
+      transparent
+    );
+    mix-blend-mode: screen;
   }
-  .orbit {
-    position: absolute;
-    width: 128%;
-    left: -15%;
-    top: 12%;
-    overflow: visible;
+  .halo {
+    left: 46%;
+    top: 10%;
+    transform: rotate(14deg) rotateX(12deg);
+    transform-style: preserve-3d;
   }
-  .seal {
+  .ring {
+    transform-style: preserve-3d;
+  }
+  .ring span {
     position: absolute;
-    top: 0;
-    left: -9%;
-    width: 30%;
-    aspect-ratio: 1;
     display: grid;
     place-items: center;
-    transform: rotate(-16deg);
-    background: var(--on_mint);
+    inset: -2.5cqw auto auto -1.5cqw;
+    width: 3cqw;
+    height: 5cqw;
+    transform: rotateY(var(--angle)) translateZ(32cqw) rotateX(-12deg);
     color: var(--mint);
-    font: bold min(3vw, 3rem) var(--mono);
-    letter-spacing: -0.1em;
-    clip-path: polygon(
-      100% 50%,
-      89.23% 57.8%,
-      96.19% 69.13%,
-      83.26% 72.22%,
-      85.36% 85.36%,
-      72.22% 83.26%,
-      69.13% 96.19%,
-      57.8% 89.23%,
-      50% 100%,
-      42.2% 89.23%,
-      30.87% 96.19%,
-      27.78% 83.26%,
-      14.64% 85.36%,
-      16.74% 72.22%,
-      3.81% 69.13%,
-      10.77% 57.8%,
-      0% 50%,
-      10.77% 42.2%,
-      3.81% 30.87%,
-      16.74% 27.78%,
-      14.64% 14.64%,
-      27.78% 16.74%,
-      30.87% 3.81%,
-      42.2% 10.77%,
-      50% 0%,
-      57.8% 10.77%,
-      69.13% 3.81%,
-      72.22% 16.74%,
-      85.36% 14.64%,
-      83.26% 27.78%,
-      96.19% 30.87%,
-      89.23% 42.2%
-    );
-  }
-  figcaption {
-    display: flex;
-    justify-content: space-between;
-    padding-top: 0.85rem;
-    font-size: clamp(0.6rem, 0.9vw, 0.84rem);
+    font: 600 2.95cqw/1 var(--mono);
+    text-shadow:
+      0 0 0.4cqw var(--on_mint),
+      0 0 1.1cqw var(--mint),
+      0 0 2.4cqw var(--mint);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .word {
-      animation: word_entry 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    .ring {
+      animation: rotate_halo 36s linear infinite;
     }
-    .word:last-child {
-      animation-delay: 90ms;
+    .reflection {
+      animation: illuminate 4s ease-in-out infinite alternate;
     }
-    .poster {
-      animation: poster_entry 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes word_entry {
-      from {
-        transform: translateY(16%) rotate(1.5deg);
+    @keyframes rotate_halo {
+      to {
+        transform: rotateY(360deg);
       }
     }
-    @keyframes poster_entry {
+    @keyframes illuminate {
       from {
-        transform: rotate(-6deg) scale(0.95);
+        opacity: 0.55;
+      }
+      to {
+        opacity: 1;
+        translate: 3% 0;
       }
     }
-    .seal {
-      transition: transform 0.5s;
-    }
-    figure:hover .seal {
-      transform: rotate(14deg);
-    }
   }
-  @media (max-width: 45rem) and (orientation: portrait), (max-width: 33.99rem) {
-    .hero {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-      align-content: center;
-      padding-block: 1rem;
-    }
-    h1 {
-      font-size: min(26vw, 12svh);
-    }
-    .bio {
-      max-width: 34ch;
-      font-size: clamp(0.95rem, 2.1svh, 1.15rem);
-    }
-    .jump {
-      margin-top: 1rem;
-      padding: 0.75rem 1.2rem;
-    }
-    figure {
-      width: min(80%, 26rem, max(8rem, calc((var(--available) - 14rem - 25svh) * 0.87)));
-    }
-    .seal {
-      font-size: min(5vw, 3svh);
-    }
-    figcaption {
-      font-size: clamp(0.52rem, 2.2vw, 0.7rem);
-      gap: 0.5rem;
-    }
+  h1,
+  .role {
+    position: absolute;
+    font: 400 16cqw/0.85 var(--display);
+    letter-spacing: -0.074em;
+    -webkit-text-stroke: 0.014em light-dark(#f8f5ee, transparent);
+    paint-order: stroke fill;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+    pointer-events: none;
   }
-  /* Keep the same line count when mobile browser controls collapse. */
-  @media (max-width: 22.49rem) {
-    h1 {
-      font-size: min(15vw, 9svh);
-      line-height: 1;
-    }
-    h1 br {
-      display: none;
-    }
-    h1 .period {
-      margin-left: 0;
-    }
-    .role {
-      font-size: 0.65rem;
-    }
-    figure {
-      width: min(75%, max(7rem, calc((var(--available) - 14rem - 10svh) * 0.85)));
-    }
+  h1 {
+    top: 6%;
+    left: 4%;
   }
-  @media (max-height: 33rem) and (min-width: 34rem) and (orientation: landscape) {
-    .hero {
-      padding-block: 0.5rem;
-    }
-    h1 {
-      font-size: min(8vw, 13svh);
-      line-height: 1;
-    }
-    h1 br {
-      display: none;
-    }
-    .bio {
-      font-size: 1rem;
-    }
-    .jump {
-      margin-top: 0.7rem;
-      padding: 0.55rem 1rem;
-    }
-    figcaption {
-      font-size: 0.5rem;
-    }
-    .role {
-      font-size: 0.62rem;
-    }
-  }
-  .word {
-    display: inline-block;
-  }
-  .seal:has(button:focus-visible) {
-    background: var(--mint);
-    color: var(--on_mint);
-  }
-  .seal button {
+  h1 span,
+  .role span {
     display: block;
+    transform-origin: left;
+    scale: 0.78 1;
+  }
+  h1 span:first-child {
+    margin-left: 7cqw;
+  }
+  h1 span + span {
+    scale: 0.58 1;
+  }
+  .role {
+    right: 5%;
+    bottom: 5%;
+    text-align: right;
+    font-size: 15cqw;
+  }
+  .role span {
+    transform-origin: right;
+    scale: 0.98 1;
+  }
+  .role span:first-child {
+    padding-right: 9cqw;
+  }
+  .role i {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    rotate: -6deg;
+    font:
+      400 5.3cqw/0.9 'Snell Roundhand',
+      'Bickham Script Pro',
+      'Brush Script MT',
+      cursive;
+    text-transform: none;
+    letter-spacing: -0.05em;
+    color: var(--ink);
+    -webkit-text-stroke: 0.075em var(--paper);
+    paint-order: stroke fill;
+  }
+  .notes,
+  .location {
+    position: absolute;
+    right: 5%;
+    width: 21%;
+  }
+  .notes {
+    top: 5%;
+  }
+  .etching {
+    position: relative;
+    width: 49%;
+    rotate: -14deg;
+    color: var(--muted);
+  }
+  .etching svg {
+    display: block;
+    width: 100%;
+  }
+  .etching button {
     position: absolute;
     inset: 0;
-    border: none;
     background: none;
+    border: 0;
     cursor: pointer;
     color: inherit;
-    font: inherit;
-    letter-spacing: inherit;
   }
-  .seal button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -0.65em;
-    border-radius: 50%;
+  .etching:hover {
+    color: var(--accent);
   }
-  .seal:has(button:not([hidden])) > span {
-    visibility: hidden;
+  .bio {
+    font: 400 clamp(1rem, 1.48cqw, 1.55rem)/1.08 var(--display);
+    letter-spacing: -0.015em;
+    text-indent: 26%;
+    text-wrap: pretty;
+    margin-top: 0.4em;
   }
-  .seal button[hidden] {
-    display: none;
+  .location,
+  .ticket {
+    font:
+      500 clamp(0.7rem, 1.05cqw, 1.1rem)/1.1 'Helvetica Neue',
+      Arial,
+      sans-serif;
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+  }
+  .location {
+    top: 36%;
+    display: flex;
+    justify-content: space-between;
+  }
+  .location span {
+    text-align: right;
+  }
+  .ticket {
+    position: absolute;
+    bottom: 0;
+    left: 5%;
+    width: 19%;
+    --ticket_color: var(--ink);
+    color: var(--paper);
+  }
+  .ticket:focus-visible {
+    outline-color: var(--accent);
+  }
+  .ticket:hover {
+    --ticket_color: var(--accent);
+    text-decoration: none;
+  }
+  .action,
+  .stub {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2cqw 1.5cqw;
+    gap: 0.4em;
+    background: var(--ticket_color);
+  }
+  .action {
+    padding-top: calc(2cqw + 0.4rem);
+    border-bottom: 2px dotted;
+    mask:
+      radial-gradient(circle at 50% 0, transparent 4px, black 4.5px) 0 0 /12px 100% repeat-x,
+      radial-gradient(circle at left bottom, transparent 0.49rem, black 0.53rem),
+      radial-gradient(circle at right bottom, transparent 0.49rem, black 0.53rem);
+    mask-composite: intersect;
+  }
+  .action :global(svg) {
+    rotate: 135deg;
+  }
+  .stub {
+    mask:
+      radial-gradient(circle at left top, transparent 0.49rem, black 0.53rem),
+      radial-gradient(circle at right top, transparent 0.49rem, black 0.53rem);
+    mask-composite: intersect;
+    font: italic 3cqw/1 var(--display);
+    letter-spacing: -0.08em;
+  }
+  .barcode {
+    width: 44%;
+    height: 3.6cqw;
+    background: repeating-linear-gradient(
+      90deg,
+      currentColor 0 1px,
+      transparent 1px 3px,
+      currentColor 3px 6px,
+      transparent 6px 7px,
+      currentColor 7px 9px,
+      transparent 9px 13px
+    );
+  }
+  @media (max-width: 62rem) {
+    .bio {
+      font-size: 1.65cqw;
+    }
+    .ticket {
+      width: 22%;
+    }
+  }
+  @media (max-width: 48rem) {
+    .canvas {
+      height: clamp(146vw, var(--available), 190vw);
+    }
+    .portrait {
+      height: auto;
+      width: 108%;
+      left: 21%;
+      translate: 0;
+    }
+    .halo {
+      left: 42%;
+    }
+    .notes {
+      left: 5%;
+      width: 26%;
+      top: 4%;
+    }
+    .etching {
+      width: 88%;
+    }
+    .bio {
+      font-size: clamp(0.875rem, 4cqw, 1.55rem);
+      text-indent: 0;
+      margin-top: 1rem;
+    }
+    .bio span {
+      display: none;
+    }
+    .location {
+      left: 5%;
+      top: 36%;
+      width: auto;
+      display: block;
+      font-size: 2.9cqw;
+    }
+    .location span {
+      display: block;
+      text-align: left;
+      margin-top: 0.4em;
+    }
+    h1 {
+      top: auto;
+      bottom: 26cqw;
+      font-size: 23cqw;
+      line-height: 0.87;
+    }
+    h1 span:first-child {
+      margin-left: 0;
+    }
+    h1 span + span {
+      scale: 0.72 1;
+    }
+    .role {
+      color: var(--mint);
+      -webkit-text-stroke: 0.025em var(--on_mint);
+      font-size: 15cqw;
+      bottom: 3cqw;
+      right: 5%;
+      line-height: 0.78;
+    }
+    .role span {
+      scale: 1 1;
+    }
+    .role i {
+      font-size: 7.5cqw;
+      color: white;
+      -webkit-text-stroke: 0.075em var(--on_mint);
+    }
+    .ticket {
+      width: 39%;
+      font-size: 2.65cqw;
+    }
+    .action {
+      padding: 3cqw 2cqw;
+      min-height: 44px;
+    }
+    .stub {
+      font-size: 5cqw;
+      padding: 1.7cqw 2cqw;
+    }
+    .barcode {
+      height: 5cqw;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .action,
+    .stub {
+      transition: background-color 0.3s;
+    }
+    .action :global(svg) {
+      transition: translate 0.3s;
+    }
+    .ticket:hover :global(svg) {
+      translate: 0 3px;
+    }
   }
 </style>

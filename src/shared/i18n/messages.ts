@@ -120,7 +120,10 @@ export interface Messages {
   }
   profile: {
     role: string
-    introduction: string
+    introduction: readonly [string, string]
+    profession: string
+    detail: string
+    portrait_alt: string
     replay: string
     explore: string
     location: string
@@ -426,7 +429,11 @@ export const messages = {
     },
     profile: {
       role: 'Full-stack software engineer',
-      introduction: 'I build web and mobile apps, from the first screen to the services behind it.',
+      introduction: ['I design and build', 'web and mobile apps.'],
+      profession: 'Engineer',
+      detail:
+        'I started in graphic design. Today I work on everything from interfaces to cloud services.',
+      portrait_alt: 'Portrait of Kike García wearing AirPods',
       replay: 'Replay portrait animation',
       explore: 'Explore my work',
       location: 'Madrid, Spain',
@@ -903,8 +910,11 @@ export const messages = {
     },
     profile: {
       role: 'Desarrollador full stack',
-      introduction:
-        'Creo aplicaciones web y móviles, desde la primera pantalla hasta los servicios que la hacen funcionar.',
+      introduction: ['Diseño y desarrollo', 'apps web y móviles.'],
+      profession: 'Desarrollador',
+      detail:
+        'Empecé en el diseño gráfico. Hoy trabajo desde la interfaz hasta los servicios en la nube.',
+      portrait_alt: 'Retrato de Kike García con AirPods',
       replay: 'Repetir animación del retrato',
       explore: 'Ver mis proyectos',
       location: 'Madrid, España',

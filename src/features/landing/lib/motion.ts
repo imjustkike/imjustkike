@@ -1,62 +1,27 @@
 import { gsap } from 'gsap'
 
 function animate_portrait(hero: HTMLElement, signal: AbortSignal) {
-  const poster = hero.querySelector<HTMLElement>('.poster')
-  const replay = hero.querySelector<HTMLButtonElement>('.seal button')
-  const track = hero.querySelector<SVGPathElement>('.orbit path')
-  const satellite = hero.querySelector<SVGCircleElement>('[data-satellite]')
-  if (!poster || !replay || !track || !satellite) return
-
-  const length = track.getTotalLength()
-  const position = { distance: 0 }
-  const orbit = gsap.timeline({ paused: true })
-  const lines = hero.querySelectorAll<SVGPathElement>('.orbit path:nth-child(-n+2)')
-  for (const line of lines) {
-    const distance = line.getTotalLength()
-    orbit.fromTo(
-      line,
-      { strokeDasharray: distance, strokeDashoffset: distance },
-      {
-        strokeDashoffset: 0,
-        duration: 1.05,
-        ease: 'power2.inOut',
-        clearProps: 'strokeDasharray,strokeDashoffset',
-      },
+  const replay = hero.querySelector<HTMLButtonElement>('.etching button')
+  if (!replay) return
+  const sequence = gsap.timeline({
+    paused: true,
+    defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
+  })
+  sequence
+    .from(hero.querySelector('.portrait'), { scale: 1.04, duration: 1.15 })
+    .from(
+      hero.querySelectorAll('h1 span, .role span'),
+      { yPercent: 16, opacity: 0, stagger: 0.07, duration: 0.72 },
       0,
     )
-  }
-  orbit
-    .to(
-      position,
-      {
-        distance: length,
-        duration: 1.05,
-        ease: 'power2.inOut',
-        onUpdate: () => {
-          const point = track.getPointAtLength(position.distance)
-          satellite.setAttribute('cx', String(point.x))
-          satellite.setAttribute('cy', String(point.y))
-        },
-      },
+    .from(hero.querySelector('.role i'), { xPercent: -15, opacity: 0, duration: 0.65 }, 0.27)
+    .from(
+      hero.querySelectorAll('.etching ellipse'),
+      { opacity: 0, stagger: 0.014, duration: 0.25 },
       0,
     )
-    .to(satellite, { opacity: 1, duration: 0.12 }, 0.04)
-    .to(satellite, { opacity: 0, duration: 0.16 }, 0.91)
-    .fromTo(
-      hero.querySelector('.orbit path:last-of-type'),
-      { svgOrigin: '454 225', rotation: -100, scale: 0.1 },
-      { rotation: 0, scale: 1, duration: 0.55, ease: 'back.out(2)' },
-      0.68,
-    )
-    .fromTo(
-      replay,
-      { rotation: -135, scale: 0.6 },
-      { rotation: 0, scale: 1, duration: 0.65, ease: 'back.out(1.7)' },
-      0,
-    )
-
   replay.hidden = false
-  replay.addEventListener('click', () => orbit.restart(), { signal })
+  replay.addEventListener('click', () => sequence.restart(), { signal })
   signal.addEventListener(
     'abort',
     () => {
@@ -64,40 +29,8 @@ function animate_portrait(hero: HTMLElement, signal: AbortSignal) {
     },
     { once: true },
   )
-  if (window.scrollY === 0 && !location.hash) {
-    orbit.play()
-  } else orbit.progress(1)
-
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
-  const layer = hero.querySelector<SVGSVGElement>('.orbit')
-  if (!layer) return
-  const shift_x = gsap.quickTo(layer, 'x', { duration: 0.45, ease: 'power3.out' })
-  const shift_y = gsap.quickTo(layer, 'y', { duration: 0.45, ease: 'power3.out' })
-  let bounds: DOMRect
-  poster.addEventListener(
-    'pointerenter',
-    () => {
-      bounds = poster.getBoundingClientRect()
-    },
-    { signal },
-  )
-  poster.addEventListener(
-    'pointermove',
-    (event) => {
-      if (!bounds || event.pointerType !== 'mouse') return
-      shift_x(((event.clientX - bounds.left) / bounds.width - 0.5) * 18)
-      shift_y(((event.clientY - bounds.top) / bounds.height - 0.5) * 24)
-    },
-    { signal },
-  )
-  poster.addEventListener(
-    'pointerleave',
-    () => {
-      shift_x(0)
-      shift_y(0)
-    },
-    { signal },
-  )
+  if (window.scrollY === 0 && !location.hash) sequence.play()
+  else sequence.progress(1)
 }
 
 function draw_service(article: HTMLElement) {

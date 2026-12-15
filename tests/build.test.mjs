@@ -103,7 +103,10 @@ for (const [file, story, action] of [
     for (const id of ['main', 'top']) {
       assert.match(html, new RegExp('<[^>]+id="' + id + '"[^>]+tabindex="-1"'))
     }
-    assert.match(html, /<img[^>]+src="\/images\/kike.webp"[^>]+alt="Kike García"/)
+    assert.match(
+      html,
+      /<img[^>]+src="\/images\/kike_illustration_640.webp"[^>]+alt="[^"]*Kike García[^"]*AirPods"/,
+    )
     assert.ok(readFileSync('dist/images/kike.png').length > 0)
     assert.match(html, /<details\b[^>]*\bopen\b[^>]*id="ridenow"/)
     const work = html.match(/<section id="work".*?<\/section>/s)?.[0]
@@ -312,7 +315,13 @@ test('only the GitHub section hydrates, and portrait pages prioritize a compact 
     }
     const has_portrait = route === '/' || route === '/about/'
     assert.equal(html.includes('rel="preload" as="image"'), has_portrait)
-    if (has_portrait)
+    if (route === '/') {
+      assert.match(
+        html,
+        /<img[^>]*src="\/images\/kike_illustration_640.webp"[^>]*fetchpriority="high"/,
+      )
+      assert.ok(!html.includes('href="/images/kike.webp"'))
+    } else if (has_portrait)
       assert.match(html, /<img[^>]*src="\/images\/kike.webp"[^>]*fetchpriority="high"/)
     if (route !== '/contact/') assert.ok(html.includes('data-copy-email='))
   }
@@ -433,6 +442,14 @@ test('only landing pages opt into lazy motion and expose a localized replay cont
       html,
       /<button[^>]*hidden[^>]*aria-label="(?:Replay portrait animation|Repetir animación del retrato)"/,
     )
+    assert.match(html, /<div class="halo" aria-hidden="true"/)
+    assert.match(html, /<div class="reflection" aria-hidden="true"/)
+    assert.match(html, /<a class="ticket"[^>]*href="#work"/)
+    assert.match(html, /<div class="etching"[^>]*>\s*<svg/)
+    assert.match(
+      html,
+      /<p class="bio"[^>]*>[^<]+ <em[^>]*>(?:apps web y móviles|web and mobile apps)\.<\/em> <span/,
+    )
     for (const hook of ['hero', 'project', 'service', 'skills', 'signature'])
       assert.ok(html.includes('data-motion="' + hook + '"'))
     for (const path of [
@@ -549,7 +566,7 @@ test('portrait hero keeps its layout across browser toolbar height changes', () 
   const rules = source
     .split('@media ')
     .slice(1)
-    .filter((block) => block.includes('h1 br'))
+    .filter((block) => block.includes('h1 {'))
   assert.ok(rules.length)
   for (const rule of rules) {
     const query = rule.split('{')[0]
@@ -565,8 +582,11 @@ test('all pages reserve image space and preload the same portrait candidates the
       assert.match(img, / width="[1-9]\d*"/)
       assert.match(img, / height="[1-9]\d*"/)
       const candidates = img.match(/ srcset="([^"]+)"/)?.[1]
-      if (img.includes('/images/kike.webp')) {
-        assert.match(candidates, /768w, .*1536w/)
+      if (img.includes('/images/kike')) {
+        const is_hero = img.includes('illustration')
+        assert.match(candidates, is_hero ? /360w, .*640w, .*1024w/ : /768w, .*1536w/)
+        if (is_hero)
+          assert.ok(readFileSync('dist/images/kike_illustration_360.webp').length < 70000)
         assert.ok(html.includes('imagesrcset="' + candidates + '"'))
         assert.ok(html.includes('imagesizes="' + img.match(/ sizes="([^"]+)"/)[1] + '"'))
       }
