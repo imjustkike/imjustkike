@@ -17,6 +17,23 @@ for (const [locale, file, copy, title] of [
   ['en', 'index.html', 'Copy email address', 'Full-stack'],
   ['es', 'es/index.html', 'Copiar correo electrónico', 'Desarrollador'],
 ]) {
+  test(`radial navigation omits About and the current page in ${locale}`, () => {
+    const home = locale === 'es' ? '/es/' : '/'
+    const destinations = ['', 'work/', 'stack/', '#github', 'contact/']
+    for (const page of ['', 'work/', 'stack/', 'contact/', 'about/']) {
+      const html = readFileSync(`dist${home}${page}index.html`, 'utf8')
+      const radial = html.match(/<nav[^>]*data-radial[^>]*>[\s\S]*?<\/nav>/)?.[0]
+      assert.ok(radial)
+      assert.match(radial, /aria-controls="radial_links" aria-expanded="false"/)
+      assert.match(radial, /<ul id="radial_links" hidden inert/)
+      const links = [...radial.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1])
+      assert.deepEqual(
+        links,
+        destinations.filter((path) => path !== page).map((path) => home + path),
+      )
+    }
+  })
+
   test(`localized markup and preferences in ${locale}`, () => {
     const html = readFileSync('dist/' + file, 'utf8')
     assert.ok(html.includes(`<html lang="${locale}">`))

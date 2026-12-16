@@ -1,0 +1,254 @@
+---
+import type { Messages } from '@shared/i18n/messages'
+import { Icon } from '../atoms/icon'
+
+interface Props {
+  labels: Messages['nav']
+  items: readonly {
+    key: 'home' | 'work' | 'stack' | 'github' | 'contact'
+    label: string
+    href: string
+    current?: 'page' | 'location' | undefined
+  }[]
+}
+const { labels } = Astro.props
+const items = Astro.props.items.filter(({ current }) => current !== 'page')
+---
+
+<nav class="radial" aria-label={labels.shortcuts} inert data-radial>
+  <button type="button" aria-controls="radial_links" aria-expanded="false" aria-label={labels.menu}>
+    <span aria-hidden="true"></span>
+    <Icon name="close" size={28} />
+  </button>
+  <ul id="radial_links" hidden inert>
+    {
+      items.map(({ key, href, label, current }, index) => (
+        <li style={{ '--angle': (90 * index) / (items.length - 1) + 'deg' }}>
+          <a href={href} aria-label={label} aria-current={current}>
+            <Icon name={key === 'github' ? 'code' : key} size={22} />
+            <span aria-hidden="true">{label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+<script>
+  const radial = document.querySelector<HTMLElement>('[data-radial]')
+  const header = document.querySelector('[data-site-header]')
+  const trigger = radial?.querySelector('button')
+  const links = radial?.querySelector('ul')
+  if (radial && header && trigger && links) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    let timeline: gsap.core.Timeline | undefined
+    let is_loading = false
+
+    const prepare_motion = async () => {
+      if (timeline || reduced.matches || is_loading) return
+      is_loading = true
+      try {
+        const { gsap } = await import('gsap')
+        timeline = gsap
+          .timeline({
+            paused: true,
+            onReverseComplete: () => {
+              links.hidden = true
+            },
+          })
+          .fromTo(
+            links.children,
+            { scale: 0, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              stagger: 0.042,
+              duration: 0.42,
+              ease: 'back.out(1.35)',
+              easeReverse: 'power3.out',
+            },
+          )
+        if (!links.inert) timeline.progress(1)
+      } catch {
+        // Keep the native links usable if the animation chunk fails.
+      } finally {
+        is_loading = false
+      }
+    }
+    const set_open = (open: boolean) => {
+      trigger.setAttribute('aria-expanded', String(open))
+      links.inert = !open
+      if (open) links.hidden = false
+      if (!timeline || reduced.matches) {
+        timeline?.pause().progress(open ? 1 : 0)
+        links.hidden = !open
+      } else if (open) timeline.timeScale(1).play()
+      else timeline.timeScale(1.45).reverse()
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return
+      radial.inert = entry.isIntersecting
+      if (radial.inert) set_open(false)
+      else {
+        header
+          .querySelector('[aria-controls="primary_links"]')
+          ?.setAttribute('aria-expanded', 'false')
+        void prepare_motion()
+      }
+    })
+    observer.observe(header)
+    trigger.addEventListener('click', () => set_open(links.inert))
+    links.addEventListener('click', () => set_open(false))
+    function outside(event: Event) {
+      if (links && !links.inert && event.target instanceof Node && !radial?.contains(event.target))
+        set_open(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !links.inert) {
+        set_open(false)
+        trigger.focus({ preventScroll: true })
+      }
+    })
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) set_open(!links.inert)
+      else if (!radial.inert) void prepare_motion()
+    })
+  }
+</script>
+<style>
+  .radial {
+    --size: clamp(3.5rem, 5vw, 4.25rem);
+    --icon-size: clamp(2.875rem, 6vmin, 3.5rem);
+    --radius: calc(var(--icon-size) * 2.3);
+    --edge: clamp(1rem, 3vw, 2.25rem);
+    position: fixed;
+    z-index: 20;
+    right: calc(var(--edge) + env(safe-area-inset-right));
+    bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+    width: var(--size);
+    height: var(--size);
+  }
+  .radial:has(li:nth-child(5)) {
+    --radius: calc(var(--icon-size) * 3);
+  }
+  .radial[inert] {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.45);
+  }
+  button,
+  a {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    box-shadow: 0 4px 20px #0003;
+  }
+  button {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    background: var(--mint);
+    color: var(--on_mint);
+    cursor: pointer;
+    border: none;
+    box-shadow:
+      0 4px 18px #0003,
+      0 0 24px color-mix(in srgb, var(--mint) 30%, transparent);
+  }
+  button span,
+  button :global(svg) {
+    grid-area: 1/1;
+  }
+  button span {
+    background: url('/favicon.svg') center/contain no-repeat;
+    width: 65%;
+    height: 65%;
+  }
+  button[aria-expanded='true'] span,
+  button[aria-expanded='false'] :global(svg) {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+  ul,
+  li {
+    position: absolute;
+    inset: 0;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  li {
+    display: grid;
+    place-items: center;
+  }
+  a {
+    position: relative;
+    width: var(--icon-size);
+    aspect-ratio: 1;
+    translate: calc(-1 * var(--radius) * cos(var(--angle)))
+      calc(-1 * var(--radius) * sin(var(--angle)));
+    background: var(--on_mint);
+    color: var(--mint);
+    border: 1px solid color-mix(in srgb, var(--mint) 44%, transparent);
+  }
+  ul:not([inert]) a {
+    pointer-events: auto;
+  }
+  a:is(:hover, :focus-visible, [aria-current]) {
+    background: var(--mint);
+    color: var(--on_mint);
+  }
+  :is(button, a):focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  a span {
+    position: absolute;
+    bottom: calc(100% + 0.4rem);
+    pointer-events: none;
+    opacity: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 0.85rem/1.2 system-ui;
+    white-space: nowrap;
+    padding: 0.4rem 0.7rem;
+    border-radius: 1rem;
+  }
+  li:nth-child(-n + 2) span {
+    bottom: auto;
+    left: calc(100% + 0.4rem);
+  }
+  li:last-child span {
+    right: 0;
+  }
+  a:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .radial {
+      transition:
+        transform 0.32s cubic-bezier(0.15, 0.85, 0.35, 1.35),
+        opacity 0.2s ease-out;
+    }
+    .radial[inert] {
+      transition:
+        transform 0.3s ease-in,
+        opacity 0.24s ease-in 0.06s,
+        visibility 0s 0.3s;
+    }
+    button span,
+    button :global(svg) {
+      transition:
+        transform 0.32s,
+        opacity 0.2s;
+    }
+    a {
+      transition:
+        background 0.2s,
+        color 0.2s;
+    }
+  }
+</style>

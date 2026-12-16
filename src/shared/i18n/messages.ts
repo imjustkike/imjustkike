@@ -110,6 +110,8 @@ export interface Messages {
   theme: string
   themes: Record<Theme, string>
   nav: {
+    home: string
+    shortcuts: string
     menu: string
     sections: string
     work: string
@@ -419,6 +421,8 @@ export const messages = {
     theme: 'Theme',
     themes: { system: 'System', light: 'Light', dark: 'Dark', forest: 'Forest' },
     nav: {
+      home: 'Home',
+      shortcuts: 'Quick navigation',
       menu: 'Open or close navigation',
       sections: 'Main navigation',
       work: 'Work',
@@ -900,6 +904,8 @@ export const messages = {
     theme: 'Tema',
     themes: { system: 'Sistema', light: 'Claro', dark: 'Oscuro', forest: 'Bosque' },
     nav: {
+      home: 'Inicio',
+      shortcuts: 'Navegación rápida',
       menu: 'Abrir o cerrar navegaci\u00f3n',
       sections: 'Navegación principal',
       work: 'Proyectos',

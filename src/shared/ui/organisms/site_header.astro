@@ -4,6 +4,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n'
 import { messages, type Locale } from '@shared/i18n/messages'
 import { Icon } from '../atoms/icon'
 import Preferences from '../molecules/preferences.astro'
+import RadialMenu from '../molecules/radial_menu.astro'
 
 interface Props {
   locale: Locale
@@ -14,11 +15,22 @@ const { locale, path, name } = Astro.props
 const labels = messages[locale]
 const home = getRelativeLocaleUrl(locale)
 const links = ['work', 'about', 'stack', 'github', 'contact'] as const
+const items = links.map((key) => ({
+  key,
+  label: key === 'github' ? 'GitHub' : labels.nav[key],
+  href: key === 'github' ? home + '#github' : getRelativeLocaleUrl(locale, key),
+  current:
+    path === key
+      ? ('page' as const)
+      : path.startsWith(key + '/')
+        ? ('location' as const)
+        : undefined,
+}))
 ---
 
 <a class="skip" href="#main">{labels.nav.skip}</a>
 <div id="top" tabindex="-1"></div>
-<header>
+<header class:list={{ overlay: !path }} data-site-header>
   <a href={home} class="signature" aria-label={name}></a>
   <div class="preferences"><Preferences locale={locale} path={path} /></div>
   <button
@@ -30,18 +42,22 @@ const links = ['work', 'about', 'stack', 'github', 'contact'] as const
   >
   <nav id="primary_links" aria-label={labels.nav.sections}>
     {
-      links.map((key) => (
-        <a
-          href={key === 'github' ? home + '#github' : getRelativeLocaleUrl(locale, key)}
-          aria-current={path === key ? 'page' : path.startsWith(key + '/') ? 'location' : undefined}
-        >
-          {key === 'github' ? 'GitHub' : labels.nav[key]}
+      items.map(({ key, label, href, current }) => (
+        <a href={href} aria-current={current}>
+          {label}
           {key === 'contact' && <Icon name="north_east" size={18} />}
         </a>
       ))
     }
   </nav>
 </header>
+<RadialMenu
+  labels={labels.nav}
+  items={[
+    { key: 'home', label: labels.nav.home, href: home, current: path ? undefined : 'page' },
+    ...items.flatMap(({ key, ...item }) => (key === 'about' ? [] : [{ key, ...item }])),
+  ]}
+/>
 <script>
   const toggle = document.querySelector<HTMLButtonElement>('[aria-controls="primary_links"]')
   const links = document.querySelector('#primary_links')
@@ -84,13 +100,14 @@ const links = ['work', 'about', 'stack', 'github', 'contact'] as const
   .skip:focus {
     top: 0;
   }
+  .overlay {
+    position: absolute;
+    inset: 0 0 auto;
+  }
   header {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 10;
-    background: color-mix(in srgb, var(--paper) 68%, transparent);
-    -webkit-backdrop-filter: blur(22px) saturate(155%);
-    backdrop-filter: blur(22px) saturate(155%);
+    background: transparent;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
