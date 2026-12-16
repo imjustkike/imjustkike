@@ -2,7 +2,7 @@
 import type { Messages } from '@shared/i18n/messages'
 import { Icon } from '@shared/ui/atoms/icon'
 
-import { contact } from '../../data/contact'
+import { contact, topic_ids } from '../../data/contact'
 
 interface Props {
   labels: Messages['editor']
@@ -13,10 +13,16 @@ const { labels } = Astro.props
 <form
   id="message_editor"
   aria-labelledby="editor_title"
+  action="/api/contact"
+  method="post"
   data-email={contact.email}
   data-copied={labels.copied}
   data-required={labels.required}
-  data-opening={labels.opening}
+  data-invalid={labels.invalid}
+  data-sending={labels.sending}
+  data-sent={labels.sent}
+  data-failed={labels.failed}
+  data-limited={labels.limited}
 >
   <header>
     <h2 id="editor_title">{labels.title}</h2>
@@ -28,7 +34,14 @@ const { labels } = Astro.props
       labels.topics.map(([title, hint], i) => (
         <label class="choice">
           <>
-            <input type="radio" name="topic" value={title} data-hint={hint} checked={i === 0} />
+            <input
+              type="radio"
+              name="topic"
+              value={topic_ids[i] ?? 'other'}
+              data-title={title}
+              data-hint={hint}
+              checked={i === 0}
+            />
             <span>{title}</span>
           </>
         </label>
@@ -36,24 +49,44 @@ const { labels } = Astro.props
     }
   </fieldset>
   <label for="sender" class="micro">{labels.name}</label>
-  <input id="sender" autocomplete="name" maxlength="70" placeholder={labels.optional} />
+  <input id="sender" name="name" autocomplete="name" maxlength="70" placeholder={labels.optional} />
+  <label for="reply" class="micro">{labels.email}</label>
+  <input
+    id="reply"
+    name="email"
+    type="email"
+    autocomplete="email"
+    inputmode="email"
+    required
+    maxlength="254"
+    aria-describedby="email_hint"
+  />
+  <div class="trap" aria-hidden="true">
+    <label for="website">Website</label>
+    <input id="website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
   <div class="row">
     <label for="note" class="micro">{labels.message}</label><span data-count aria-hidden="true"
       >0 / 600</span
     >
   </div>
-  <textarea id="note" required maxlength="600" rows="5" placeholder={labels.topics[0][1]}
-  ></textarea>
+  <textarea
+    id="note"
+    name="message"
+    required
+    minlength="10"
+    maxlength="600"
+    rows="5"
+    placeholder={labels.topics[0][1]}></textarea>
   <p id="email_hint">{labels.hint}</p>
   <div class="actions">
-    <button type="submit" disabled aria-describedby="email_hint"
-      >{labels.open}<Icon name="north_east" /></button
-    >
+    <button type="submit" disabled>{labels.send}<Icon name="north_east" /></button>
     <button type="button" disabled data-copy-note
       >{labels.copy}<Icon name="content_copy" size={17} /></button
     >
   </div>
   <p role="status"></p>
+  <a hidden data-mail class="text_link" href={'mailto:' + contact.email}>{labels.open}</a>
   <label hidden data-manual>{labels.fallback}<textarea readonly rows="4"></textarea></label>
   <noscript><a class="text_link" href={'mailto:' + contact.email}>{contact.email}</a></noscript>
 </form>
@@ -148,7 +181,19 @@ const { labels } = Astro.props
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
+  .trap {
+    position: absolute;
+    left: -100vw;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  label[for='reply'] {
+    display: block;
+    margin-top: 1.4rem;
+  }
   #sender,
+  #reply,
   textarea {
     display: block;
     width: 100%;
@@ -166,6 +211,7 @@ const { labels } = Astro.props
     min-height: 8rem;
   }
   #sender::placeholder,
+  #reply::placeholder,
   textarea::placeholder {
     color: var(--muted);
     opacity: 0.85;
@@ -186,6 +232,22 @@ const { labels } = Astro.props
   }
   [role='status']:empty {
     margin: 0;
+  }
+  [role='status'][data-tone='ok'] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  [data-mail] {
+    display: inline-block;
+    margin-top: 0.4rem;
+    font-weight: 600;
+  }
+  [data-mail][hidden] {
+    display: none;
+  }
+  button:disabled {
+    cursor: progress;
+    opacity: 0.7;
   }
   .actions {
     margin-top: 1.35rem;
@@ -259,38 +321,90 @@ const { labels } = Astro.props
   const form = document.querySelector<HTMLFormElement>('#message_editor')!
   const note = form.querySelector<HTMLTextAreaElement>('#note')!
   const sender = form.querySelector<HTMLInputElement>('#sender')!
+  const reply = form.querySelector<HTMLInputElement>('#reply')!
+  const trap = form.querySelector<HTMLInputElement>('#website')!
   const count = form.querySelector('[data-count]')!
-  const status = form.querySelector('[role=status]')!
+  const status = form.querySelector<HTMLElement>('[role=status]')!
   const manual = form.querySelector<HTMLElement>('[data-manual]')!
+  const mail = form.querySelector<HTMLAnchorElement>('[data-mail]')!
   const copy = form.querySelector<HTMLButtonElement>('[data-copy-note]')!
-  const topic = () => form.querySelector<HTMLInputElement>('input:checked')!
+  const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!
+  const opened = Date.now()
+  let busy = false
+  const topic = () => form.querySelector<HTMLInputElement>('input[name=topic]:checked')!
+  const say = (text = '', tone = '') => {
+    status.textContent = text
+    if (tone) status.dataset['tone'] = tone
+    else delete status.dataset['tone']
+  }
   const sync = () => {
     count.textContent = note.value.length + ' / ' + note.maxLength
-    note.placeholder = topic().dataset.hint ?? ''
+    note.placeholder = topic().dataset['hint'] ?? ''
     note.setCustomValidity('')
-    status.textContent = ''
+    if (!busy) say()
     manual.hidden = true
+    mail.hidden = true
   }
   function draft() {
-    note.setCustomValidity(note.value.trim() ? '' : (form.dataset.required ?? ''))
+    const text = note.value.trim()
+    note.setCustomValidity(text.length >= note.minLength ? '' : (form.dataset['required'] ?? ''))
     if (!form.reportValidity()) return
     const name = sender.value.trim()
-    return { subject: topic().value, body: note.value.trim() + (name ? '\n\n' + name : '') }
+    return {
+      subject: topic().dataset['title'] ?? topic().value,
+      body: text + (name ? '\n\n' + name : ''),
+    }
+  }
+  function offer_mail(subject: string, body: string) {
+    mail.href =
+      'mailto:' +
+      form.dataset['email'] +
+      '?subject=' +
+      encodeURIComponent(subject) +
+      '&body=' +
+      encodeURIComponent(body.replaceAll('\n', '\r\n'))
+    mail.hidden = false
   }
   form.addEventListener('input', sync)
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault()
+    if (busy) return
     const message = draft()
     if (!message) return
-    const body = encodeURIComponent(message.body.replaceAll('\n', '\r\n'))
-    status.textContent = form.dataset.opening ?? ''
-    window.location.href =
-      'mailto:' +
-      form.dataset.email +
-      '?subject=' +
-      encodeURIComponent(message.subject) +
-      '&body=' +
-      body
+    busy = true
+    submit.disabled = true
+    say(form.dataset['sending'])
+    let code = 'failed'
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic: topic().value,
+          name: sender.value.trim(),
+          email: reply.value.trim(),
+          message: note.value.trim(),
+          website: trap.value,
+          elapsed: Date.now() - opened,
+        }),
+      })
+      const data: unknown = await response.json().catch(() => null)
+      if (typeof data === 'object' && data !== null && 'code' in data) code = String(data.code)
+      if (response.status === 429) code = 'limited'
+    } catch {
+      code = 'failed'
+    }
+    busy = false
+    submit.disabled = false
+    if (code === 'sent') {
+      form.reset()
+      sync()
+      say(form.dataset['sent'], 'ok')
+      return
+    }
+    if (code.startsWith('invalid')) return say(form.dataset['invalid'])
+    say(form.dataset[code === 'limited' ? 'limited' : 'failed'])
+    offer_mail(message.subject, message.body + '\n\n' + reply.value.trim())
   })
   copy.addEventListener('click', async () => {
     const message = draft()
@@ -299,9 +413,9 @@ const { labels } = Astro.props
     try {
       await navigator.clipboard.writeText(text)
       manual.hidden = true
-      status.textContent = form.dataset.copied ?? ''
+      say(form.dataset['copied'])
     } catch {
-      status.textContent = ''
+      say()
       manual.hidden = false
       const fallback = manual.querySelector('textarea')!
       fallback.value = text

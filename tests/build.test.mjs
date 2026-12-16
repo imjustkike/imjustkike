@@ -367,8 +367,8 @@ test('both homepages and biographies reflect graphic design work', () => {
 
 test('contact offers direct email, a localized draft editor and a Madrid postcard', () => {
   for (const [prefix, open, copy, replay] of [
-    ['/', 'Open email app', 'Copy message', 'Replay'],
-    ['/es/', 'Abrir mi correo', 'Copiar mensaje', 'Repetir'],
+    ['/', 'Send message', 'Copy message', 'Replay'],
+    ['/es/', 'Enviar mensaje', 'Copiar mensaje', 'Repetir'],
   ]) {
     const html = readFileSync('dist' + prefix + 'contact/index.html', 'utf8')
     const home = readFileSync('dist' + prefix + 'index.html', 'utf8')
@@ -379,6 +379,13 @@ test('contact offers direct email, a localized draft editor and a Madrid postcar
     assert.equal(form.match(/type="radio"/g)?.length, 4)
     assert.match(form, /<textarea [^>]*required[^>]*maxlength="600"/)
     assert.doesNotMatch(form, /action="https?:/)
+    assert.match(form, /action="\/api\/contact"/)
+    assert.match(form, /<input [^>]*type="email"[^>]*required/)
+    assert.match(form, /class="trap[^"]*"[^>]*aria-hidden="true"/)
+    assert.deepEqual(
+      [...form.matchAll(/name="topic" value="([a-z]+)"/g)].map((match) => match[1]),
+      ['project', 'app', 'job', 'other'],
+    )
     assert.ok(html.includes('data-plane') && html.includes('data-madrid') && html.includes(replay))
   }
 })

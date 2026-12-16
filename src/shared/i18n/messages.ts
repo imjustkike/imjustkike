@@ -212,11 +212,17 @@ export interface Messages {
     topics: readonly [readonly [string, string], ...Array<readonly [string, string]>]
     name: string
     optional: string
+    email: string
     message: string
     required: string
+    invalid: string
     hint: string
+    send: string
+    sending: string
+    sent: string
+    failed: string
+    limited: string
     open: string
-    opening: string
     copy: string
     copied: string
     fallback: string
@@ -804,11 +810,17 @@ export const messages = {
       ],
       name: 'Your name',
       optional: 'Optional',
+      email: 'Your email',
       message: 'Message',
-      required: 'Please write a message first.',
-      hint: 'You’ll review and send this from your email app.',
+      required: 'Please write at least a couple of sentences.',
+      invalid: 'Check your email address and message, then try again.',
+      hint: 'I’ll reply to the email address you enter. It’s only used to answer you.',
+      send: 'Send message',
+      sending: 'Sending…',
+      sent: 'Thanks! Your message is on its way. I’ll get back to you soon.',
+      failed: 'The message couldn’t be sent. Open your email app or copy it instead.',
+      limited: 'Too many messages in a short time. Please try again later or email me.',
       open: 'Open email app',
-      opening: 'If your email app doesn’t open, copy the message and email me directly.',
       copy: 'Copy message',
       copied: 'Message copied.',
       fallback: 'Select and copy your message here.',
@@ -1404,11 +1416,17 @@ export const messages = {
       ],
       name: 'Tu nombre',
       optional: 'Opcional',
+      email: 'Tu correo',
       message: 'Mensaje',
-      required: 'Escribe un mensaje para continuar.',
-      hint: 'Podrás revisar y enviar el mensaje desde tu aplicación de correo.',
+      required: 'Escribe al menos un par de frases.',
+      invalid: 'Revisa tu correo y el mensaje e inténtalo de nuevo.',
+      hint: 'Te responderé al correo que indiques. Solo lo uso para contestarte.',
+      send: 'Enviar mensaje',
+      sending: 'Enviando…',
+      sent: '¡Gracias! Tu mensaje va en camino. Te responderé pronto.',
+      failed: 'No se pudo enviar. Abre tu correo o copia el mensaje.',
+      limited: 'Demasiados mensajes en poco tiempo. Inténtalo más tarde o escríbeme por correo.',
       open: 'Abrir mi correo',
-      opening: 'Si no se abre tu correo, copia el mensaje y escríbeme directamente.',
       copy: 'Copiar mensaje',
       copied: 'Mensaje copiado.',
       fallback: 'Selecciona y copia aquí tu mensaje.',
