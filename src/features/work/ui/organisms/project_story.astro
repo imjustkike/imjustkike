@@ -17,6 +17,7 @@ import PmField from '../atoms/pm_field.astro'
 import PmCollection from '../atoms/pm_collection.astro'
 import ProjectScene from '../molecules/project_scene.astro'
 import Cover from '../molecules/cover.astro'
+import DeviceShowcase from '../molecules/device_showcase.astro'
 
 interface Props {
   id: ProjectId
@@ -60,7 +61,8 @@ const steps = {
     key,
   })),
 }[id]
-const screenshots: readonly string[] = project.screenshots
+const showcase = labels.showcase
+const showcase_steps = showcase.projects[id]
 ---
 
 <article>
@@ -94,9 +96,18 @@ const screenshots: readonly string[] = project.screenshots
         )
       }
     </div>
-    <Cover id={id} is_featured />
+    <div class="hero_visual" data-hero_visual>
+      <Cover id={id} is_featured />
+    </div>
   </div>
   <section><h2>{pages.challenge}</h2><p>{story.challenge}</p></section>
+  <DeviceShowcase
+    project={project}
+    screens={project.screens}
+    steps={showcase_steps}
+    labels={showcase}
+    simulation={labels.controls.simulation}
+  />
   {
     parts.length > 0 && (
       <section class="system">
@@ -157,20 +168,6 @@ const screenshots: readonly string[] = project.screenshots
     }
   </section>
   {
-    screenshots.length > 0 && (
-      <section>
-        <>
-          <h2>{pages.screens}</h2>
-          <div>
-            {screenshots.map((src) => (
-              <img src={src} loading="lazy" alt={project.name} />
-            ))}
-          </div>
-        </>
-      </section>
-    )
-  }
-  {
     story.result && (
       <section>
         <>
@@ -180,10 +177,17 @@ const screenshots: readonly string[] = project.screenshots
       </section>
     )
   }
-  <a class="text_link" href={getRelativeLocaleUrl(locale, 'work/' + next.id)}
-    >{pages.next} · {next.name} <Icon name="north_east" /></a
-  >
+  <a class="next" data-next href={getRelativeLocaleUrl(locale, 'work/' + next.id)}>
+    <span class="micro">{pages.next}</span>
+    <strong>{next.name}</strong>
+    <Icon name="north_east" size={32} />
+  </a>
 </article>
+<script>
+  import { load_work_motion } from '../../lib/load_motion'
+
+  load_work_motion()
+</script>
 <style>
   article {
     padding: clamp(2rem, 4vw, 4rem) var(--gutter) var(--space);
@@ -376,9 +380,60 @@ const screenshots: readonly string[] = project.screenshots
       margin-top: 0.65rem;
     }
   }
-  img {
-    width: 100%;
-    height: auto;
+  .hero_visual {
+    position: relative;
+    perspective: 1200px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* First-paint entrance in CSS: no hidden content waits for JavaScript. */
+    .overview > div:first-child > * {
+      animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .overview > div:first-child > :nth-child(2) {
+      animation-delay: 0.06s;
+    }
+    .overview > div:first-child > :nth-child(3) {
+      animation-delay: 0.12s;
+    }
+    .overview > div:first-child > :nth-child(n + 4) {
+      animation-delay: 0.18s;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 1.6rem;
+    }
+  }
+  .next {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0.5rem 1rem;
+    margin-top: clamp(2rem, 5vw, 5rem);
+    padding-top: clamp(1.5rem, 3vw, 3rem);
+    border-top: 1px solid var(--line);
+  }
+  .next .micro {
+    grid-column: 1 / -1;
+    color: var(--muted);
+  }
+  .next strong {
+    font-size: clamp(2.4rem, 8vw, 8rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+  .next:hover {
+    text-decoration: none;
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .next :global(.icon) {
+      transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .next:hover :global(.icon) {
+      translate: 0.4rem -0.4rem;
+    }
   }
   @media (max-width: 45rem) {
     .overview,

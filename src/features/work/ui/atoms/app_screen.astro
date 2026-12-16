@@ -1,0 +1,278 @@
+---
+import type { Screen } from '../../data/projects'
+
+/*
+ * One app screen inside an iPhone display. With `src` it shows the capture,
+ * otherwise a lightweight skeleton that names the file to add.
+ */
+interface Props {
+  project: string
+  screen: Screen
+  alt: string
+  label: string
+  // Rendered width of the phone, for the browser to pick a capture size.
+  sizes: string
+  is_eager?: boolean
+}
+const { project, screen, alt, label, sizes, is_eager = false } = Astro.props
+const suggested = '/images/work/' + project + '/' + screen.id + '_720.webp'
+---
+
+{
+  screen.image ? (
+    <img
+      class="capture"
+      src={screen.image + '_720.webp'}
+      srcset={`${screen.image}_390.webp 390w, ${screen.image}_720.webp 720w`}
+      sizes={sizes}
+      width="720"
+      height="1561"
+      alt={alt}
+      loading={is_eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  ) : (
+    <div class="placeholder" data-layout={screen.layout} aria-hidden="true">
+      <div class="status">
+        <span>9:41</span>
+        <svg viewBox="0 0 54 12" width="54" height="12">
+          <path d="M1 9h3v2H1zm5-2h3v4H6zm5-2h3v6h-3zm5-3h3v9h-3z" fill="currentColor" />
+          <path
+            d="M27.5 3.2a8.6 8.6 0 0 1 6 2.4l1.1-1.1a10.2 10.2 0 0 0-14.2 0l1.1 1.1a8.6 8.6 0 0 1 6-2.4zm0 3.2a5.4 5.4 0 0 1 3.7 1.5l1.1-1.1a7 7 0 0 0-9.6 0l1.1 1.1a5.4 5.4 0 0 1 3.7-1.5zm0 3.2a2.2 2.2 0 0 1 1.5.6l-1.5 1.5-1.5-1.5a2.2 2.2 0 0 1 1.5-.6z"
+            fill="currentColor"
+          />
+          <rect
+            x="38.5"
+            y="1.5"
+            width="12"
+            height="9"
+            rx="2.5"
+            fill="none"
+            stroke="currentColor"
+            opacity="0.45"
+          />
+          <rect x="40" y="3" width="8" height="6" rx="1.3" fill="currentColor" />
+          <path d="M52 4.5v3a1.6 1.6 0 0 0 0-3z" fill="currentColor" opacity="0.45" />
+        </svg>
+      </div>
+      <div class="ui">
+        {screen.layout === 'map' && (
+          <>
+            <span class="road road_a" />
+            <span class="road road_b" />
+            <span class="route" />
+            <span class="pin" />
+          </>
+        )}
+        <div class="sheet">
+          <span class="line wide" />
+          <span class="line" />
+          {(screen.layout === 'list' || screen.layout === 'form') &&
+            [0, 1, 2].map(() => (
+              <span class="row">
+                <i />
+                <b />
+              </span>
+            ))}
+          {screen.layout === 'receipt' && <span class="check" />}
+          <span class="button" />
+        </div>
+      </div>
+      {/* Generated content keeps placeholder hints out of the indexed text. */}
+      <span class="badge" data-label={label} data-file={suggested} />
+    </div>
+  )
+}
+<style>
+  .capture,
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .capture {
+    object-fit: cover;
+    object-position: top;
+    background: #fff;
+  }
+  .placeholder {
+    --surface: color-mix(in srgb, var(--tint, #ffcf25) 16%, #0c0d10);
+    --block: rgb(255 255 255 / 0.09);
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    background:
+      radial-gradient(
+        120% 60% at 50% 0%,
+        color-mix(in srgb, var(--tint, #ffcf25) 30%, transparent),
+        transparent 70%
+      ),
+      var(--surface);
+    font:
+      600 3.4cqw/1 -apple-system,
+      'Helvetica Neue',
+      Arial,
+      sans-serif;
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 14cqw;
+    padding: 1.5cqw 8cqw 0 10cqw;
+    flex: none;
+  }
+  .status svg {
+    width: 15cqw;
+    height: auto;
+  }
+  .ui {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 4cqw 4cqw 7cqw;
+  }
+  [data-layout='list'] .ui,
+  [data-layout='form'] .ui {
+    justify-content: flex-start;
+  }
+  [data-layout='map'] .ui {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 13cqw, rgb(255 255 255 / 0.045) 13cqw 13.5cqw),
+      repeating-linear-gradient(0deg, transparent 0 13cqw, rgb(255 255 255 / 0.045) 13cqw 13.5cqw);
+  }
+  .road {
+    position: absolute;
+    background: rgb(255 255 255 / 0.12);
+    border-radius: 2cqw;
+  }
+  .road_a {
+    left: -10%;
+    right: -10%;
+    top: 28%;
+    height: 3.4cqw;
+    rotate: -14deg;
+  }
+  .road_b {
+    top: -5%;
+    bottom: 30%;
+    left: 58%;
+    width: 3.4cqw;
+    rotate: 9deg;
+  }
+  .route {
+    position: absolute;
+    left: 24%;
+    top: 22%;
+    width: 36%;
+    height: 22%;
+    border: 1.2cqw solid var(--tint, #ffcf25);
+    border-left: 0;
+    border-bottom: 0;
+    border-radius: 0 9cqw 0 0;
+  }
+  .pin {
+    position: absolute;
+    left: 20%;
+    top: 40%;
+    width: 8cqw;
+    aspect-ratio: 1;
+    border-radius: 50% 50% 50% 0;
+    rotate: -45deg;
+    background: var(--tint, #ffcf25);
+    box-shadow: 0 0 0 2.4cqw color-mix(in srgb, var(--tint, #ffcf25) 25%, transparent);
+  }
+  .sheet {
+    position: relative;
+    display: grid;
+    gap: 3cqw;
+    padding: 6cqw 5cqw;
+    border-radius: 7cqw;
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 0.3cqw rgb(255 255 255 / 0.08);
+  }
+  .line {
+    height: 3.4cqw;
+    width: 55%;
+    border-radius: 2cqw;
+    background: var(--block);
+  }
+  .line.wide {
+    width: 80%;
+    height: 5cqw;
+    background: rgb(255 255 255 / 0.18);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 3.5cqw;
+    padding: 3.5cqw;
+    border-radius: 4cqw;
+    background: rgb(255 255 255 / 0.05);
+  }
+  .row i {
+    flex: none;
+    width: 10cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tint, #ffcf25) 70%, transparent);
+  }
+  [data-layout='form'] .row i {
+    border-radius: 2.4cqw;
+    background: var(--block);
+  }
+  .row b {
+    flex: 1;
+    height: 3.4cqw;
+    border-radius: 2cqw;
+    background: var(--block);
+  }
+  .check {
+    justify-self: center;
+    width: 24cqw;
+    aspect-ratio: 1;
+    margin-block: 4cqw;
+    border-radius: 50%;
+    background:
+      linear-gradient(45deg, transparent 46%, var(--tint, #ffcf25) 46% 54%, transparent 54%) 62%
+        40% / 44% 30% no-repeat,
+      color-mix(in srgb, var(--tint, #ffcf25) 18%, transparent);
+    box-shadow: inset 0 0 0 1cqw var(--tint, #ffcf25);
+  }
+  .button {
+    height: 12cqw;
+    margin-top: 2cqw;
+    border-radius: 6cqw;
+    background: var(--tint, #ffcf25);
+  }
+  .badge {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    translate: -50% -50%;
+    display: grid;
+    gap: 1.6cqw;
+    justify-items: center;
+    width: 78%;
+    padding: 4cqw 3cqw;
+    border: 0.4cqw dashed rgb(255 255 255 / 0.45);
+    border-radius: 4cqw;
+    background: rgb(8 9 11 / 0.72);
+    text-align: center;
+    font-size: 4.6cqw;
+    line-height: 1.2;
+  }
+  .badge::before {
+    content: attr(data-label);
+  }
+  .badge::after {
+    content: attr(data-file) '  ·  + _390';
+    white-space: pre-wrap;
+    font: 500 3.3cqw/1.4 var(--mono);
+    color: rgb(255 255 255 / 0.7);
+    overflow-wrap: anywhere;
+  }
+</style>

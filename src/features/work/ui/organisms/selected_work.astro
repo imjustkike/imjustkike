@@ -16,7 +16,7 @@ interface Props {
 const { labels, locale, pages, is_archive } = Astro.props
 ---
 
-<section id="work" aria-labelledby="work_title">
+<section id="work" aria-labelledby="work_title" data-work-list>
   <header>
     <h2 class="display" id="work_title">{labels.title}</h2>
     {
@@ -28,28 +28,41 @@ const { labels, locale, pages, is_archive } = Astro.props
     }
   </header>
   {
-    projects.map((project, index) => (
-      <details data-motion="project" open={is_archive || index === 0} id={project.id}>
-        <summary>
-          <span class="micro">0{index + 1}</span>
-          <strong>{project.name}</strong>
-          <span class="micro category">{labels[project.category]}</span>
-          <span class="toggle" aria-hidden="true" />
-        </summary>
-        <div class="panel">
-          <div class="case">
-            <Cover id={project.id} is_featured={is_archive && index === 0} />
-            <div>
-              <p>{labels[project.detail]}</p>
-              {is_archive && <p class="context">{pages.cases[project.id].challenge}</p>}
-              <a href={getRelativeLocaleUrl(locale, 'work/' + project.id)}>
-                {pages.read} <span class="micro">{project.name}</span> <Icon name="north_east" />
-              </a>
+    projects.map((project, index) => {
+      return (
+        <details
+          data-motion="project"
+          data-work-row
+          open={is_archive || index === 0}
+          id={project.id}
+          style={{ '--tint': project.tint, '--on_tint': project.on_tint }}
+        >
+          <summary>
+            <span class="micro">0{index + 1}</span>
+            <strong class="name">
+              <span>{project.name}</span>
+            </strong>
+            <span class="micro category">{labels[project.category]}</span>
+            <span class="toggle" aria-hidden="true" />
+          </summary>
+          <div class="panel">
+            <div class="case">
+              <div class="visual">
+                <Cover id={project.id} is_featured={is_archive && index === 0} />
+              </div>
+              <div class="copy">
+                <p>{labels[project.detail]}</p>
+                {is_archive && <p class="context">{pages.cases[project.id].challenge}</p>}
+                {project.tools.length > 0 && <p class="micro tools">{project.tools.join(' · ')}</p>}
+                <a href={getRelativeLocaleUrl(locale, 'work/' + project.id)}>
+                  {pages.read} <span class="micro">{project.name}</span> <Icon name="north_east" />
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-      </details>
-    ))
+        </details>
+      )
+    })
   }
 </section>
 <style>
@@ -68,11 +81,25 @@ const { labels, locale, pages, is_archive } = Astro.props
   header a {
     text-align: right;
   }
-  details {
-    border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  section {
+    position: relative;
   }
-  details:last-child {
-    border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  details {
+    position: relative;
+  }
+  /* GSAP draws the rule in through --rule; without it the line is simply there. */
+  details::before,
+  details:last-child::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: color-mix(in srgb, currentColor 35%, transparent);
+    transform-origin: left;
+    scale: var(--rule, 1) 1;
+  }
+  details:last-child::after {
+    inset: auto 0 0;
   }
   summary {
     cursor: pointer;
@@ -85,10 +112,24 @@ const { labels, locale, pages, is_archive } = Astro.props
   summary::-webkit-details-marker {
     display: none;
   }
-  strong {
+  .name {
+    display: block;
+    overflow: clip;
+    padding-block: 0.06em;
     font-size: clamp(1.7rem, 4.4vw, 4.5rem);
     line-height: 1;
     letter-spacing: -0.04em;
+  }
+  .name span {
+    display: inline-block;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .name span {
+      transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    summary:hover .name span {
+      translate: 0.35em 0;
+    }
   }
   .category {
     margin-left: 1rem;
@@ -127,6 +168,25 @@ const { labels, locale, pages, is_archive } = Astro.props
     align-items: center;
     gap: 7%;
     padding: 0 6% 3rem 8%;
+  }
+  .visual {
+    position: relative;
+  }
+  .tools {
+    margin-top: 1rem;
+    opacity: 0.75;
+  }
+  /* Pointer-follow preview, created by the motion module on fine pointers. */
+  section :global(.work_preview) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    width: clamp(14rem, 22vw, 22rem);
+    pointer-events: none;
+    border-radius: 1rem;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+    will-change: transform;
   }
 
   p {
@@ -195,7 +255,7 @@ const { labels, locale, pages, is_archive } = Astro.props
     summary {
       grid-template-columns: 10% 1fr auto;
     }
-    strong {
+    .name {
       font-size: 6.7vw;
     }
     .case {
@@ -205,3 +265,8 @@ const { labels, locale, pages, is_archive } = Astro.props
     }
   }
 </style>
+<script>
+  import { load_work_motion } from '../../lib/load_motion'
+
+  load_work_motion()
+</script>

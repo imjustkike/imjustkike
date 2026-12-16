@@ -12,6 +12,14 @@ export type SceneText = {
 }
 type FixScene = 'request' | 'broadcast' | 'acceptance'
 type PmScene = 'facade' | 'team' | 'field' | 'collection'
+export type ShowcaseStep = Readonly<{
+  id: string
+  title: string
+  text: string
+  island: string
+  notice: readonly [string, string]
+  chip: string
+}>
 
 export interface Messages {
   search: Record<
@@ -188,6 +196,15 @@ export interface Messages {
       terms: Record<'paint' | 'company' | 'independent' | 'accepted' | 'closed', string>
     }
     visit: string
+    preview: string
+    showcase: {
+      label: string
+      title: string
+      intro: string
+      placeholder: string
+      now: string
+      projects: Record<'ridenow' | 'pm' | 'quikfixs', readonly ShowcaseStep[]>
+    }
   }
   editor: {
     title: string
@@ -663,6 +680,118 @@ export const messages = {
         },
       },
       visit: 'Visit RideNow',
+      preview: 'Open case',
+      showcase: {
+        label: 'Inside the app',
+        title: 'Screen by screen',
+        intro: 'Scroll through the key moments as the people using the app see them.',
+        placeholder: 'Screen capture',
+        now: 'now',
+        projects: {
+          ridenow: [
+            {
+              id: 'request',
+              title: 'Set the pickup',
+              text: 'The passenger moves the map until the fixed pin marks the right entrance, then confirms the destination.',
+              island: 'Pickup set',
+              notice: ['RideNow', 'Looking for nearby drivers…'],
+              chip: 'Fixed pin',
+            },
+            {
+              id: 'offers',
+              title: 'Offers go out at once',
+              text: 'The request reaches several nearby drivers at the same time. Each one sees the distance to the pickup and the destination.',
+              island: 'Offer sent',
+              notice: ['New trip offer', 'Compare pickup and destination'],
+              chip: 'Several drivers',
+            },
+            {
+              id: 'payment',
+              title: 'Pay when a driver accepts',
+              text: 'Payment happens the moment a driver accepts, so the driver heads out only once it’s confirmed.',
+              island: 'Payment confirmed',
+              notice: ['Driver accepted', 'Your fare is confirmed.'],
+              chip: 'Pago Móvil · Stripe',
+            },
+            {
+              id: 'trip',
+              title: 'Stay in touch on the way',
+              text: 'Push notifications and in-app chat keep both sides informed. The active trip stays on the driver’s phone if coverage drops.',
+              island: 'Driver arriving',
+              notice: ['Your driver is here', 'Meet at the pickup point.'],
+              chip: 'In-app chat',
+            },
+          ],
+          pm: [
+            {
+              id: 'quote',
+              title: 'A quote request arrives',
+              text: 'A client browses finished jobs on the website and asks for a quote.',
+              island: 'New quote',
+              notice: ['Website', 'Quote request · Glasswork'],
+              chip: 'Website → CRM',
+            },
+            {
+              id: 'project',
+              title: 'Create the job on site',
+              text: 'During the site visit, the crew opens a project from the phone and adds the job details.',
+              island: 'Project created',
+              notice: ['New project', 'Assigned to the crew'],
+              chip: 'Mobile app',
+            },
+            {
+              id: 'progress',
+              title: 'Update it between sites',
+              text: 'Crews update progress as the work moves forward. The office follows the same project in the CRM.',
+              island: 'Progress saved',
+              notice: ['Project update', 'Installation in progress'],
+              chip: 'One shared project',
+            },
+            {
+              id: 'payment',
+              title: 'Track what is still owed',
+              text: 'Each payment is linked to its project, so the office knows what a contractor has paid and what is still due.',
+              island: 'Payment logged',
+              notice: ['Payment recorded', 'Balance updated in the CRM'],
+              chip: 'Balance due',
+            },
+          ],
+          quikfixs: [
+            {
+              id: 'services',
+              title: 'Pick a service',
+              text: 'From painting to electrical work and glass installation, every job starts from the same catalogue.',
+              island: 'Orlando, FL',
+              notice: ['QuikFixs', 'Services available at your address'],
+              chip: 'One catalogue',
+            },
+            {
+              id: 'request',
+              title: 'Describe the job',
+              text: 'Each service asks for what a contractor needs to quote it: sizes, materials and quantities.',
+              island: 'Request draft',
+              notice: ['Service detail', 'Glass wall · 5 × 8 ft'],
+              chip: 'Job details',
+            },
+            {
+              id: 'checkout',
+              title: 'Confirm the request',
+              text: 'The customer reviews the service address and the total, then places the request.',
+              island: 'Request sent',
+              notice: ['Request placed', 'Looking for contractors…'],
+              chip: 'Card payment',
+            },
+            {
+              id: 'broadcast',
+              title: 'The first to accept gets it',
+              text: 'The request reaches every contractor at once. As soon as one accepts, the job closes for everyone else.',
+              island: 'Job accepted',
+              notice: ['Request accepted', 'A contractor took your job'],
+              chip: 'First response',
+            },
+          ],
+        },
+      },
     },
     editor: {
       title: 'Write me a note',
@@ -1151,6 +1280,118 @@ export const messages = {
         },
       },
       visit: 'Visitar RideNow',
+      preview: 'Ver caso',
+      showcase: {
+        label: 'Dentro de la app',
+        title: 'Pantalla a pantalla',
+        intro: 'Recorre los momentos clave tal como los ve quien usa la aplicación.',
+        placeholder: 'Captura de pantalla',
+        now: 'ahora',
+        projects: {
+          ridenow: [
+            {
+              id: 'request',
+              title: 'Fijar la recogida',
+              text: 'El pasajero mueve el mapa hasta que el pin fijo marca la entrada correcta y confirma el destino.',
+              island: 'Recogida fijada',
+              notice: ['RideNow', 'Buscando conductores cercanos…'],
+              chip: 'Pin fijo',
+            },
+            {
+              id: 'offers',
+              title: 'Ofertas a la vez',
+              text: 'La solicitud llega a varios conductores cercanos al mismo tiempo. Cada uno ve la distancia a la recogida y al destino.',
+              island: 'Oferta enviada',
+              notice: ['Nueva oferta de viaje', 'Compara recogida y destino'],
+              chip: 'Varios conductores',
+            },
+            {
+              id: 'payment',
+              title: 'Pagar al aceptar',
+              text: 'El cobro ocurre en cuanto un conductor acepta, así sale hacia la recogida solo con el pago confirmado.',
+              island: 'Pago confirmado',
+              notice: ['Conductor asignado', 'Tu tarifa está confirmada.'],
+              chip: 'Pago Móvil · Stripe',
+            },
+            {
+              id: 'trip',
+              title: 'En contacto durante el viaje',
+              text: 'Las notificaciones y el chat mantienen informadas a ambas partes. El viaje activo sigue en el teléfono del conductor si se pierde la cobertura.',
+              island: 'Conductor llegando',
+              notice: ['Tu conductor llegó', 'Te espera en el punto de recogida.'],
+              chip: 'Chat en la app',
+            },
+          ],
+          pm: [
+            {
+              id: 'quote',
+              title: 'Llega una solicitud',
+              text: 'Un cliente revisa trabajos terminados en la web y pide un presupuesto.',
+              island: 'Nuevo presupuesto',
+              notice: ['Web', 'Solicitud · Trabajo en vidrio'],
+              chip: 'Web → CRM',
+            },
+            {
+              id: 'project',
+              title: 'Crear el trabajo en obra',
+              text: 'Durante la visita, el equipo abre un proyecto desde el teléfono y añade los detalles.',
+              island: 'Proyecto creado',
+              notice: ['Nuevo proyecto', 'Asignado al equipo'],
+              chip: 'App móvil',
+            },
+            {
+              id: 'progress',
+              title: 'Actualizar entre obras',
+              text: 'El equipo actualiza el avance a medida que progresa el trabajo. La oficina sigue el mismo proyecto en el CRM.',
+              island: 'Avance guardado',
+              notice: ['Proyecto actualizado', 'Instalación en curso'],
+              chip: 'Un proyecto compartido',
+            },
+            {
+              id: 'payment',
+              title: 'Controlar lo pendiente',
+              text: 'Cada pago queda vinculado a su proyecto y la oficina sabe qué ha pagado un contratista y qué falta.',
+              island: 'Pago registrado',
+              notice: ['Pago registrado', 'Saldo actualizado en el CRM'],
+              chip: 'Saldo pendiente',
+            },
+          ],
+          quikfixs: [
+            {
+              id: 'services',
+              title: 'Elegir un servicio',
+              text: 'De pintura a electricidad o instalación de vidrio, todos los trabajos parten del mismo catálogo.',
+              island: 'Orlando, FL',
+              notice: ['QuikFixs', 'Servicios disponibles en tu dirección'],
+              chip: 'Un catálogo',
+            },
+            {
+              id: 'request',
+              title: 'Describir el trabajo',
+              text: 'Cada servicio pide lo que un contratista necesita para presupuestarlo: medidas, materiales y cantidades.',
+              island: 'Borrador',
+              notice: ['Detalle del servicio', 'Pared de vidrio · 5 × 8 ft'],
+              chip: 'Detalles del trabajo',
+            },
+            {
+              id: 'checkout',
+              title: 'Confirmar la solicitud',
+              text: 'El cliente revisa la dirección del servicio y el total, y envía la solicitud.',
+              island: 'Solicitud enviada',
+              notice: ['Solicitud enviada', 'Buscando contratistas…'],
+              chip: 'Pago con tarjeta',
+            },
+            {
+              id: 'broadcast',
+              title: 'El primero en aceptar se la queda',
+              text: 'La solicitud llega a todos los contratistas a la vez. En cuanto uno acepta, el trabajo se cierra para los demás.',
+              island: 'Trabajo aceptado',
+              notice: ['Solicitud aceptada', 'Un contratista tomó tu trabajo'],
+              chip: 'Primera respuesta',
+            },
+          ],
+        },
+      },
     },
     editor: {
       title: 'Escríbeme',

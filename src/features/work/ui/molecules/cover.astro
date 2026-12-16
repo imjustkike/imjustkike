@@ -1,15 +1,21 @@
 ---
-import type { ProjectId } from '../../data/projects'
+import { projects, type ProjectId } from '../../data/projects'
+import AppScreen from '../atoms/app_screen.astro'
+import Iphone from '../atoms/iphone.astro'
 
+/*
+ * Project cover: brand ground, real app captures on fanned iPhones and, per project,
+ * a 3D artwork or a real job photo. Layers carry `data-depth` for pointer and scroll parallax.
+ */
 interface Props {
   id: ProjectId
   is_featured?: boolean
 }
 const { id, is_featured = false } = Astro.props
 const brands = {
-  ridenow: { background: '#ffcf25', signature: 'dark', width: '59%', dimensions: [362, 61] },
-  pm: { background: '#14213d', signature: 'light', width: '64%', dimensions: [860, 173] },
-  quikfixs: { background: '#ffd02a', signature: 'dark', width: '53%', dimensions: [195, 48] },
+  ridenow: { background: '#ffcf25', signature: 'dark', width: '30%', dimensions: [362, 61] },
+  pm: { background: '#14213d', signature: 'light', width: '36%', dimensions: [860, 173] },
+  quikfixs: { background: '#ffd02a', signature: 'dark', width: '27%', dimensions: [195, 48] },
 } as const satisfies Record<
   ProjectId,
   {
@@ -20,12 +26,22 @@ const brands = {
   }
 >
 const { background, signature, width, dimensions } = brands[id]
+const project = projects.find((item) => item.id === id)
+if (!project) throw new Error('Unknown project ' + id)
+const side = project.cover.side.flatMap((screen_id) => {
+  const screen = project.screens.find((item) => item.id === screen_id)
+  return screen ? [screen] : []
+})
+const { art, photo } = project.cover
 const loading = is_featured ? 'eager' : 'lazy'
+// The cover spans ~45vw on wide screens and the full column on phones.
+const phone_sizes = is_featured ? '(min-width: 45rem) 13vw, 28vw' : '(min-width: 45rem) 11vw, 26vw'
 ---
 
 <div
   data-project-cover={id}
   aria-hidden="true"
+  class:list={['cover', 'is_' + id, { has_photo: photo }]}
   style={{ background, color: signature === 'dark' ? '#0d0d0e' : '#f5f5f5' }}
 >
   <img
@@ -45,7 +61,7 @@ const loading = is_featured ? 'eager' : 'lazy'
     loading={loading}
     alt=""
   />
-  <span
+  <span class="signature"
     >dev by <img
       src={'/brand/logo_' + signature + '.svg'}
       width="125"
@@ -54,60 +70,216 @@ const loading = is_featured ? 'eager' : 'lazy'
       alt=""
     /></span
   >
+  {
+    photo && (
+      <img
+        class="photo"
+        data-depth="0.2"
+        src={photo + '_720.webp'}
+        srcset={`${photo}_720.webp 720w, ${photo}_1080.webp 1080w`}
+        sizes="(min-width: 45rem) 45vw, 100vw"
+        width="1080"
+        height="1350"
+        loading={loading}
+        decoding="async"
+        alt=""
+      />
+    )
+  }
+  <div class="stage">
+    {
+      side.map((screen, index) => (
+        <div class:list={['phone', 'side', 'side_' + index]} data-depth={0.45 - index * 0.1}>
+          <Iphone>
+            <AppScreen
+              project={id}
+              screen={screen}
+              alt=""
+              label=""
+              sizes={phone_sizes}
+              is_eager={is_featured}
+            />
+          </Iphone>
+        </div>
+      ))
+    }
+    <div class="phone main" data-depth="0.8" data-cover-main>
+      <Iphone>
+        <AppScreen
+          project={id}
+          screen={project.hero}
+          alt=""
+          label=""
+          sizes={phone_sizes}
+          is_eager={is_featured}
+        />
+      </Iphone>
+    </div>
+    {
+      art && (
+        <img
+          class="art"
+          data-depth="1.1"
+          src={art + '_640.webp'}
+          srcset={`${art}_360.webp 360w, ${art}_640.webp 640w`}
+          sizes="(min-width: 45rem) 16vw, 36vw"
+          width="640"
+          height="640"
+          loading={loading}
+          decoding="async"
+          alt=""
+        />
+      )
+    }
+  </div>
 </div>
 <style>
-  div {
+  .cover {
     position: relative;
     overflow: clip;
-    display: grid;
-    place-items: center;
     width: 100%;
     aspect-ratio: 3/2;
     border-radius: 1rem;
     container-type: inline-size;
+    isolation: isolate;
   }
   .pattern {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    opacity: 0.55;
+  }
+  .photo {
+    position: absolute;
+    inset: 0 0 0 30%;
+    width: 70%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+    mask-image: linear-gradient(90deg, transparent, #000 38%);
+  }
+  .has_photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(0deg, rgb(20 33 61 / 0.55), transparent 45%);
+    pointer-events: none;
   }
   .brand {
-    position: relative;
+    position: absolute;
+    z-index: 3;
+    top: 7%;
+    left: 6%;
     display: block;
     height: auto;
   }
-  span {
+  .signature {
     position: absolute;
-    inset-inline: 0;
-    bottom: 4.5%;
+    z-index: 3;
+    right: 5%;
+    top: 7.5%;
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 1.55cqw;
-    font: 500 clamp(0.625rem, 2.4cqw, 1rem)/1 var(--mono);
+    font: 500 clamp(0.6rem, 2.2cqw, 0.95rem)/1 var(--mono);
     letter-spacing: -0.04em;
   }
-  span img {
-    width: clamp(2.5rem, 11cqw, 5rem);
+  .signature img {
+    width: clamp(2.3rem, 10cqw, 4.6rem);
     height: auto;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    perspective: 900px;
+  }
+  .phone {
+    position: absolute;
+    filter: drop-shadow(0 2.4cqw 2.4cqw rgb(0 0 0 / 0.32));
+  }
+  .main {
+    width: 25cqw;
+    left: 52%;
+    top: 13%;
+    rotate: -4deg;
+  }
+  .side {
+    width: 21cqw;
+    top: 22%;
+  }
+  .side_0 {
+    left: 33%;
+    rotate: -13deg;
+  }
+  .side_1 {
+    left: 74%;
+    top: 19%;
+    rotate: 9deg;
+  }
+  .art {
+    position: absolute;
+    left: 2%;
+    bottom: -7%;
+    width: 42cqw;
+    height: auto;
+    filter: drop-shadow(0 2cqw 2cqw rgb(0 0 0 / 0.3));
+  }
+  /* Per-project arrangements. */
+  .is_ridenow .side_0 {
+    left: 31%;
+  }
+  .is_quikfixs .art {
+    left: 4%;
+    bottom: 3%;
+    width: 30cqw;
+    border-radius: 50%;
+  }
+  .is_pm .main {
+    left: 47%;
+    top: 16%;
+    width: 24cqw;
+  }
+  .is_pm .side_0 {
+    left: 70%;
+    top: 11%;
+    rotate: 7deg;
   }
   @media (prefers-reduced-motion: no-preference) {
     [data-entered] .pattern {
       animation: settle 1.1s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    [data-entered] .brand {
-      animation: lift 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+    [data-entered] .brand,
+    [data-entered] .signature {
+      animation: lift 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
-    [data-entered] span {
-      animation: lift 0.54s 0.14s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    [data-entered] .phone {
+      animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    [data-entered] .side_0 {
+      animation-delay: 0.08s;
+    }
+    [data-entered] .main {
+      animation-delay: 0.16s;
+    }
+    [data-entered] .side_1 {
+      animation-delay: 0.24s;
+    }
+    [data-entered] .art {
+      animation: pop 0.9s 0.36s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
     }
     @media (hover: hover) and (pointer: fine) {
-      .pattern {
+      .pattern,
+      .phone {
         transition: scale 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      div:hover .pattern {
+      .cover:hover .pattern {
         scale: 1.055;
+      }
+      .cover:hover .main {
+        scale: 1.04;
       }
     }
   }
@@ -119,8 +291,20 @@ const loading = is_featured ? 'eager' : 'lazy'
   }
   @keyframes lift {
     from {
-      transform: translateY(2cqw) scale(0.96);
+      translate: 0 2cqw;
       opacity: 0.25;
+    }
+  }
+  @keyframes rise {
+    from {
+      translate: 0 40%;
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      scale: 0.6;
+      opacity: 0;
     }
   }
 </style>

@@ -81,13 +81,7 @@ function reveal(target: HTMLElement) {
         { xPercent: 570, duration: 1.15, ease: 'power2.inOut', clearProps: 'transform,opacity' },
       )
       break
-    case 'project':
-      gsap.from(target.querySelector('summary strong'), {
-        x: -18,
-        duration: 0.6,
-        ease: 'power3.out',
-        clearProps: 'transform',
-      })
+    // Project rows are animated by the work feature's own motion module.
   }
 }
 

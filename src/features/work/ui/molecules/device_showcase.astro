@@ -1,0 +1,563 @@
+---
+import type { Messages, ShowcaseStep } from '@shared/i18n/messages'
+
+import type { Screen } from '../../data/projects'
+import AppScreen from '../atoms/app_screen.astro'
+import Iphone from '../atoms/iphone.astro'
+
+interface Props {
+  project: Readonly<{ id: string; name: string; tint: string; on_tint: string }>
+  screens: readonly Screen[]
+  steps: readonly ShowcaseStep[]
+  labels: Messages['work']['showcase']
+  simulation: string
+}
+const { project, screens, steps, labels, simulation } = Astro.props
+const pairs = steps.flatMap((step) => {
+  const screen = screens.find((item) => item.id === step.id)
+  return screen ? [{ step, screen }] : []
+})
+if (pairs.length !== steps.length) throw new Error('Missing showcase screens for ' + project.id)
+const initial = project.name.slice(0, 1)
+---
+
+<section
+  class="showcase"
+  data-showcase
+  data-project={project.id}
+  aria-labelledby="showcase_title"
+  style={{ '--tint': project.tint, '--on_tint': project.on_tint }}
+>
+  <header>
+    <p class="micro">{labels.label} · {simulation}</p>
+    <h2 id="showcase_title">{labels.title}</h2>
+    <p class="intro">{labels.intro}</p>
+  </header>
+  <div class="stage">
+    <div class="device_column">
+      <div class="sticky">
+        <div class="aura" aria-hidden="true"><span class="ring"></span></div>
+        <div class="rig" data-rig>
+          <Iphone is_island_open>
+            {
+              pairs.map(({ step, screen }, index) => (
+                <div class="layer" data-index={index} data-active={index === 0 ? '' : undefined}>
+                  <AppScreen
+                    project={project.id}
+                    screen={screen}
+                    alt={project.name + ' · ' + step.title}
+                    label={labels.placeholder}
+                    sizes="(min-width: 48rem) min(19rem, 30vw), min(15rem, 44vw)"
+                  />
+                </div>
+              ))
+            }
+            <span slot="island" class="island_texts" aria-hidden="true">
+              <span class="pulse"></span>
+              {
+                pairs.map(({ step }, index) => (
+                  <span data-index={index} data-active={index === 0 ? '' : undefined}>
+                    {step.island}
+                  </span>
+                ))
+              }
+            </span>
+          </Iphone>
+          <div class="huds" aria-hidden="true">
+            {
+              pairs.map(({ step }, index) => (
+                <div class="hud" data-index={index} data-active={index === 0 ? '' : undefined}>
+                  <div class="notice" data-hud="notice">
+                    <span class="app_icon">{initial}</span>
+                    <span class="notice_text">
+                      <strong>{step.notice[0]}</strong>
+                      <span>{step.notice[1]}</span>
+                    </span>
+                    <time>{labels.now}</time>
+                  </div>
+                  <div class="chip" data-hud="chip">
+                    <span class="dot" />
+                    {step.chip}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+          <span class="floor" aria-hidden="true"></span>
+        </div>
+        <ol class="progress" aria-hidden="true">
+          {
+            pairs.map((_, index) => (
+              <li data-index={index} data-active={index === 0 ? '' : undefined} />
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+    <ol class="steps">
+      {
+        pairs.map(({ step }, index) => (
+          <li data-step={index} data-index={index} data-active={index === 0 ? '' : undefined}>
+            <div class="card">
+              <span class="micro">
+                0{index + 1} / 0{pairs.length}
+              </span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+<script>
+  // Swap screens and HUDs with the step in view. Works without GSAP and with reduced motion.
+  for (const showcase of document.querySelectorAll<HTMLElement>('[data-showcase]')) {
+    const indexed = [...showcase.querySelectorAll<HTMLElement>('[data-index]')]
+    let current = 0
+    function activate(index: number) {
+      if (index === current) return
+      const previous = current
+      current = index
+      for (const element of indexed)
+        element.toggleAttribute('data-active', Number(element.dataset.index) === index)
+      showcase.dispatchEvent(new CustomEvent('showcase_step', { detail: { index, previous } }))
+    }
+    // On phones the copy sits below the device, so a step activates in the lower band.
+    const narrow = matchMedia('(max-width: 47.99rem)')
+    const steps = showcase.querySelectorAll('[data-step]')
+    let observer: IntersectionObserver | undefined
+    function observe() {
+      observer?.disconnect()
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const target = entry.target
+            if (entry.isIntersecting && target instanceof HTMLElement)
+              activate(Number(target.dataset.step))
+          }
+        },
+        { rootMargin: narrow.matches ? '-72% 0px -14% 0px' : '-48% 0px -48% 0px' },
+      )
+      for (const step of steps) observer.observe(step)
+    }
+    observe()
+    narrow.addEventListener('change', observe)
+    showcase.setAttribute('data-ready', '')
+  }
+</script>
+<style>
+  .showcase[data-project='pm'] {
+    --glow: #8fb3ff;
+  }
+  .showcase {
+    /* Accent that stays legible on the dark stage, even for dark brand colours. */
+    --glow: var(--tint);
+    --stage: #07080a;
+    --soft: #9aa0a8;
+    position: relative;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--space) var(--gutter) 0;
+    background:
+      radial-gradient(
+        70% 40% at 70% 0%,
+        color-mix(in srgb, var(--glow) 22%, transparent),
+        transparent 70%
+      ),
+      var(--stage);
+    color: #f4f5f6;
+    overflow: clip;
+  }
+  header {
+    display: grid;
+    gap: 1rem;
+    max-width: 52rem;
+  }
+  header .micro {
+    color: var(--glow);
+  }
+  h2 {
+    font-size: clamp(2.6rem, 6.5vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+  .intro {
+    color: var(--soft);
+    font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+    max-width: 38ch;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: clamp(1rem, 3vw, 3rem);
+  }
+  .device_column {
+    position: sticky;
+    top: var(--header_size);
+    z-index: 1;
+    height: min(64svh, 44rem);
+  }
+  .sticky {
+    position: relative;
+    height: 100%;
+    display: grid;
+    place-items: center;
+  }
+  .rig {
+    --phone: min(15rem, 44vw, calc(min(64svh, 44rem) * 0.42));
+    position: relative;
+    width: var(--phone);
+    perspective: 1400px;
+  }
+  .aura {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .aura::before {
+    content: '';
+    position: absolute;
+    width: min(34rem, 90vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--glow) 32%, transparent),
+      transparent 62%
+    );
+  }
+  .ring {
+    width: min(26rem, 72vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--glow) 35%, transparent);
+    background: conic-gradient(
+        from 0deg,
+        transparent 0 70%,
+        color-mix(in srgb, var(--glow) 60%, transparent) 86%,
+        transparent 100%
+      )
+      border-box;
+    mask: radial-gradient(circle, transparent 69.6%, #000 70%);
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .layer[data-active] {
+    opacity: 1;
+    visibility: visible;
+  }
+  .island_texts {
+    position: relative;
+    display: grid;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: auto 1fr;
+    column-gap: 2cqw;
+  }
+  .island_texts > span:not(.pulse) {
+    grid-area: 1 / 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+  }
+  .island_texts > span[data-active] {
+    opacity: 1;
+  }
+  .pulse {
+    grid-area: 1 / 1;
+    width: 2.6cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--tint);
+    box-shadow: 0 0 0 0.8cqw color-mix(in srgb, var(--tint) 30%, transparent);
+  }
+  .huds {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  }
+  .hud {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .hud[data-active] {
+    opacity: 1;
+    visibility: visible;
+  }
+  .notice {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    width: min(19rem, 86vw);
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 1.15rem;
+    color: #111;
+    background: rgb(246 246 248 / 0.94);
+    box-shadow:
+      0 18px 40px -14px rgb(0 0 0 / 0.55),
+      inset 0 0 0 1px rgb(255 255 255 / 0.6);
+  }
+  .app_icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    aspect-ratio: 1;
+    border-radius: 0.6rem;
+    background: var(--tint);
+    color: var(--on_tint);
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .notice_text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+  .notice_text strong {
+    font-size: 0.86rem;
+  }
+  .notice_text span {
+    color: #4b4f56;
+  }
+  time {
+    align-self: start;
+    margin-left: auto;
+    color: #6b7078;
+    font-size: 0.72rem;
+  }
+  .chip {
+    position: absolute;
+    right: -12%;
+    bottom: 22%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 2rem;
+    color: var(--on_tint);
+    background: var(--tint);
+    font-weight: 700;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--tint) 70%, #000);
+  }
+  .dot {
+    width: 0.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .floor {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: -6%;
+    height: 8%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), transparent);
+    z-index: -1;
+  }
+  .progress {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .progress li {
+    width: 3px;
+    height: 1.6rem;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.18);
+  }
+  .progress li[data-active] {
+    background: var(--glow);
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 18svh;
+    position: relative;
+    z-index: 2;
+  }
+  .steps li {
+    min-height: 78svh;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 4svh;
+  }
+  .card {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 1.25rem 1.35rem;
+    border-radius: 1.25rem;
+    background: rgb(18 19 23 / 0.92);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+  .card .micro {
+    color: var(--glow);
+  }
+  h3 {
+    font-size: clamp(1.55rem, 3.2vw, 3.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  .card p {
+    color: var(--soft);
+    font-size: clamp(1rem, 1.3vw, 1.25rem);
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+    max-width: 40ch;
+  }
+  /* Tablet and desktop: copy scrolls on the left, the phone stays centred on the right. */
+  @media (min-width: 48rem) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 4%;
+    }
+    .device_column {
+      order: 2;
+      height: calc(100svh - var(--header_size));
+      max-height: 60rem;
+      top: max(var(--header_size), calc(50svh - 30rem));
+    }
+    .rig {
+      --phone: min(19rem, 30vw, calc((100svh - var(--header_size) - 7rem) * 0.46));
+    }
+    .chip {
+      right: -22%;
+    }
+    .notice {
+      left: -18%;
+      translate: 0 0;
+    }
+    .steps {
+      padding-bottom: 30svh;
+    }
+    .steps li {
+      min-height: 92svh;
+      align-items: center;
+      padding: 0;
+    }
+    .card {
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+    [data-ready] .steps li .card {
+      opacity: 0.28;
+    }
+    [data-ready] .steps li[data-active] .card {
+      opacity: 1;
+    }
+  }
+  @media (min-width: 48rem) and (hover: hover) {
+    .notice {
+      background: rgb(246 246 248 / 0.82);
+      backdrop-filter: blur(14px) saturate(1.6);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .layer {
+      transition:
+        opacity 0.45s ease,
+        visibility 0s 0.45s;
+    }
+    .layer[data-active] {
+      transition: opacity 0.45s ease;
+    }
+    .hud,
+    .island_texts > span {
+      transition:
+        opacity 0.35s ease,
+        visibility 0s 0.35s;
+    }
+    .hud[data-active] {
+      transition: opacity 0.35s ease 0.1s;
+    }
+    .card {
+      transition: opacity 0.4s ease;
+    }
+    .ring {
+      animation: spin 9s linear infinite;
+    }
+    .pulse {
+      animation: beat 1.6s ease-in-out infinite;
+    }
+    .notice {
+      animation: float 5s ease-in-out infinite;
+    }
+    .chip {
+      animation: float 5s ease-in-out -2.5s infinite;
+    }
+  }
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @keyframes beat {
+    50% {
+      scale: 0.7;
+      opacity: 0.6;
+    }
+  }
+  @keyframes float {
+    50% {
+      translate: var(--float_x, 0) -6px;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .notice {
+      --float_x: -50%;
+    }
+    .steps li {
+      min-height: 72svh;
+    }
+  }
+  /* Phones: each card fades before it slides over the sticky device. */
+  @supports (animation-timeline: view()) {
+    @media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+      .card {
+        animation-name: card_out;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view(block 44% 0%);
+        animation-range: exit 0% exit 70%;
+      }
+    }
+  }
+  @keyframes card_out {
+    to {
+      opacity: 0;
+      translate: 0 -1.5rem;
+      scale: 0.96;
+    }
+  }
+</style>
