@@ -125,6 +125,25 @@ function reply(status: number, code: string, headers: Record<string, string> = {
   )
 }
 
+// Reads the body in chunks and stops as soon as it passes the limit, even without Content-Length.
+export async function read_limited(request: Request, max_bytes: number) {
+  if (!request.body) return ''
+  const reader = request.body.getReader()
+  const decoder = new TextDecoder()
+  let size = 0
+  let text = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) return text + decoder.decode()
+    size += value.byteLength
+    if (size > max_bytes) {
+      await reader.cancel().catch(() => undefined)
+      return undefined
+    }
+    text += decoder.decode(value, { stream: true })
+  }
+}
+
 type Send = (message: ContactMessage) => Promise<boolean>
 
 async function send_with_resend(message: ContactMessage) {
@@ -155,8 +174,8 @@ export async function handle_contact(request: Request, send: Send = send_with_re
   if (request.method !== 'POST') return reply(405, 'method', { Allow: 'POST' })
   const origin = request.headers.get('origin')
   if (!origin || !allowed_origins().has(origin)) return reply(403, 'origin')
-  if (!request.headers.get('content-type')?.startsWith('application/json'))
-    return reply(415, 'type')
+  const media = request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()
+  if (media !== 'application/json') return reply(415, 'type')
   const declared = Number(request.headers.get('content-length') ?? 0)
   if (declared > limits.body_bytes) return reply(413, 'size')
 
@@ -166,8 +185,8 @@ export async function handle_contact(request: Request, send: Send = send_with_re
     'unknown'
   if (is_rate_limited(ip)) return reply(429, 'limited', { 'Retry-After': '3600' })
 
-  const raw = await request.text()
-  if (new TextEncoder().encode(raw).length > limits.body_bytes) return reply(413, 'size')
+  const raw = await read_limited(request, limits.body_bytes)
+  if (raw === undefined) return reply(413, 'size')
   let input: unknown
   try {
     input = JSON.parse(raw)

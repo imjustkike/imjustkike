@@ -7,6 +7,7 @@ import {
   is_rate_limited,
   limits,
   parse_contact,
+  read_limited,
 } from '../api/contact.ts'
 
 const valid = {
@@ -119,4 +120,36 @@ test('the rate limit window expires', () => {
   for (let i = 0; i < limits.per_window; i++) assert.equal(is_rate_limited('k', start), false)
   assert.equal(is_rate_limited('k', start), true)
   assert.equal(is_rate_limited('k', start + limits.window_ms + 1), false)
+})
+
+test('content type must be exactly JSON', async () => {
+  const send = async () => true
+  for (const type of ['application/jsonp', 'application/json-patch+json', 'text/plain']) {
+    assert.equal((await handle_contact(request(valid, { 'content-type': type }), send)).status, 415)
+  }
+  const ok = await handle_contact(
+    request(valid, { 'content-type': 'application/json; charset=utf-8' }),
+    send,
+  )
+  assert.equal(ok.status, 200)
+})
+
+test('streamed bodies without Content-Length stop at the limit', async () => {
+  const chunk = new TextEncoder().encode('x'.repeat(1024))
+  let pulled = 0
+  const body = new ReadableStream({
+    pull(controller) {
+      pulled++
+      controller.enqueue(chunk)
+    },
+  })
+  const streamed = new Request('https://www.imjustkike.com/api/contact', {
+    method: 'POST',
+    body,
+    duplex: 'half',
+  })
+  assert.equal(await read_limited(streamed, limits.body_bytes), undefined)
+  assert.ok(pulled < 20)
+  const small = new Request('https://x.test', { method: 'POST', body: '{"a":"ñ"}' })
+  assert.equal(await read_limited(small, limits.body_bytes), '{"a":"ñ"}')
 })
